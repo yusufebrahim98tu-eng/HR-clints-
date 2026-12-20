@@ -3,291 +3,329 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseHR — تجربة متابعة عملاء HR</title>
+  <title>PulseHR v2 — تجربة متابعة عملاء HR</title>
   <style>
     :root {
-      --bg-1: #eef2ff;
-      --bg-2: #f8fafc;
-      --bg-3: #ecfeff;
-      --card: rgba(255, 255, 255, 0.82);
-      --card-solid: #ffffff;
-      --ink: #0b1220;
-      --muted: #5b677a;
-      --line: rgba(15, 23, 42, 0.08);
-      --brand: #4f46e5;
-      --brand-2: #06b6d4;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --bad: #ef4444;
-      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.08);
-      --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.05);
+      --bg: #0b1020;
+      --bg-soft: #11182e;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --cyan: #0891b2;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+      --r-lg: 20px;
+      --r-md: 14px;
+      --r-sm: 10px;
+      --shadow: 0 14px 36px rgba(2, 6, 23, 0.08);
     }
     * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
     body {
-      margin: 0;
-      min-height: 100vh;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      color: var(--ink);
       background:
-        radial-gradient(900px 500px at 90% -10%, rgba(79, 70, 229, 0.16), transparent 60%),
-        radial-gradient(700px 450px at 5% 15%, rgba(6, 182, 212, 0.14), transparent 55%),
-        linear-gradient(180deg, var(--bg-1), var(--bg-2) 45%, var(--bg-3));
-      padding-bottom: 88px;
+        radial-gradient(1100px 520px at 85% -12%, rgba(79, 70, 229, 0.14), transparent 60%),
+        radial-gradient(800px 420px at 10% 0%, rgba(8, 145, 178, 0.10), transparent 55%),
+        #f3f5fa;
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 84px;
     }
 
-    /* Topbar */
-    .topbar {
+    /* Header */
+    .hdr {
       position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(16px);
-      background: rgba(255,255,255,0.72);
-      border-bottom: 1px solid var(--line);
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(14px);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
     }
-    .topbar-in {
-      max-width: 1380px; margin: 0 auto; padding: 12px 18px;
+    .hdr-in {
+      max-width: 1400px; margin: 0 auto; padding: 12px 18px;
       display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
     }
-    .logo { display: flex; align-items: center; gap: 11px; }
-    .logo-mark {
-      width: 42px; height: 42px; border-radius: 14px;
-      background: linear-gradient(135deg, var(--brand), var(--brand-2));
-      color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 16px;
-      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28);
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-ic {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: grid; place-items: center; font-weight: 900; font-size: 15px;
     }
-    .logo b { font-size: 16px; display: block; }
-    .logo span { font-size: 12px; color: var(--muted); }
+    .brand b { font-size: 15px; display: block; }
+    .brand small { color: #94a3b8; font-size: 11px; }
 
-    .persona-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px; border-radius: 999px;
-      background: rgba(15,23,42,0.05); border: 1px solid var(--line);
+    .seg {
+      display: inline-flex; padding: 3px; border-radius: 12px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.08);
     }
-    .persona-pill button {
-      border: 0; background: transparent; padding: 6px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; transition: .2s;
+    .seg button {
+      border: 0; background: transparent; color: #cbd5e1;
+      padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .persona-pill button.active {
-      background: #fff; color: var(--ink); box-shadow: var(--shadow-sm);
-    }
+    .seg button.active { background: #fff; color: var(--ink); }
 
     .btn {
       border: 1px solid var(--line); background: #fff; color: var(--ink);
-      padding: 9px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
-      cursor: pointer; transition: .18s; display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      transition: .15s ease;
     }
-    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
-    .btn-grad {
-      border: 0; color: #fff;
-      background: linear-gradient(135deg, var(--brand), #6366f1);
-      box-shadow: 0 10px 20px rgba(79,70,229,0.22);
+    .btn:hover { background: #f8fafc; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; border-color: transparent;
+      box-shadow: 0 8px 20px rgba(79,70,229,0.28);
     }
+    .btn-ghost {
+      background: rgba(255,255,255,0.09); color: #fff; border-color: rgba(255,255,255,0.14);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
 
-    /* Layout */
-    .shell {
-      max-width: 1380px; margin: 20px auto; padding: 0 18px;
-      display: grid; grid-template-columns: 230px 1fr; gap: 18px;
+    /* Shell */
+    .wrap {
+      max-width: 1400px; margin: 18px auto; padding: 0 18px;
+      display: grid; grid-template-columns: 235px 1fr; gap: 18px;
     }
-    @media (max-width: 960px) {
-      .shell { grid-template-columns: 1fr; }
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
       .side { display: none; }
     }
     .side {
       position: sticky; top: 82px; align-self: start;
-      background: var(--card); backdrop-filter: blur(14px);
-      border: 1px solid var(--line); border-radius: 22px; padding: 12px; box-shadow: var(--shadow-sm);
+      background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg);
+      padding: 10px; box-shadow: var(--shadow);
     }
-    .nav-btn {
+    .nav-item {
       width: 100%; border: 0; background: transparent; color: var(--muted);
-      padding: 11px 14px; border-radius: 14px; text-align: right; font-weight: 700; font-size: 13px;
-      cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;
+      padding: 11px 13px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 4px;
     }
-    .nav-btn.active {
-      background: linear-gradient(135deg, rgba(79,70,229,0.12), rgba(6,182,212,0.08));
-      color: var(--brand);
+    .nav-item.active { background: var(--indigo-soft); color: var(--indigo); }
+    .pulse-card {
+      margin-top: 10px; padding: 12px; border-radius: 14px;
+      background: #0f172a; color: #e2e8f0; font-size: 11.5px;
     }
-    .live-box {
-      margin-top: 12px; padding: 12px; border-radius: 16px;
-      background: rgba(15,23,42,0.03); border: 1px solid var(--line); font-size: 12px;
-    }
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
-      display: inline-block; box-shadow: 0 0 0 4px rgba(16,185,129,0.18);
-    }
+    .pulse-card .row { display: flex; justify-content: space-between; margin-top: 6px; color: #94a3b8; }
 
-    /* Hero Strip */
+    /* Hero */
     .hero {
-      background: linear-gradient(125deg, #0f172a, #1e1b4b 55%, #0e7490);
-      color: #fff; border-radius: 24px; padding: 22px 24px;
-      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-      box-shadow: var(--shadow-lg); margin-bottom: 16px;
+      background: linear-gradient(120deg, #0b1020, #1e1b4b 58%, #0e7490);
+      color: #fff; border-radius: var(--r-lg); padding: 20px 24px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+      box-shadow: var(--shadow); margin-bottom: 14px;
     }
-    .hero h2 { margin: 0 0 4px; font-size: 20px; }
-    .hero p { margin: 0; color: rgba(255,255,255,0.78); font-size: 13px; }
-    .hero-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip {
+    .hero h1 { margin: 0 0 4px; font-size: 19px; }
+    .hero p { margin: 0; color: #cbd5e1; font-size: 12.5px; }
+    .hero-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
       padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
     }
 
     /* KPIs */
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .kpi {
-      background: var(--card); backdrop-filter: blur(12px);
-      border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--shadow-sm);
-      position: relative; overflow: hidden;
+      background: #fff; border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 15px 16px; box-shadow: var(--shadow); border-top: 3px solid var(--c, var(--indigo));
     }
-    .kpi::after {
-      content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 3px;
-      background: var(--accent, var(--brand));
-    }
-    .kpi small { color: var(--muted); font-weight: 700; }
-    .kpi .num { font-size: 28px; font-weight: 900; margin-top: 4px; }
+    .kpi span { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .kpi strong { display: block; font-size: 26px; font-weight: 900; margin-top: 4px; }
 
-    /* Filter bar */
-    .toolbar {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
-      background: var(--card); padding: 10px; border-radius: 18px; border: 1px solid var(--line);
+    /* Filter Bar */
+    .bar {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 10px; display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
-    .toolbar input, .toolbar select {
-      border: 1px solid var(--line); background: #fff; border-radius: 12px;
-      padding: 9px 12px; font-size: 13px; flex: 1; min-width: 140px;
+    @media (max-width: 780px) { .bar { grid-template-columns: 1fr 1fr; } }
+    .bar input, .bar select {
+      border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+      font-size: 13px; background: var(--surface-2); color: var(--ink);
     }
 
-    /* Grid & Cards */
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+    /* Panels */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
     .panel {
-      background: var(--card); backdrop-filter: blur(12px);
-      border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: var(--shadow-sm);
+      background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg);
+      padding: 18px; box-shadow: var(--shadow);
     }
-    .panel h3 { margin: 0 0 12px; font-size: 15px; display: flex; justify-content: space-between; }
+    .panel h3 { margin: 0 0 12px; font-size: 14.5px; display: flex; justify-content: space-between; align-items: center; }
+    .m-row { margin-bottom: 10px; }
+    .m-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+    .m-track { height: 9px; border-radius: 999px; background: #eef2f7; overflow: hidden; }
+    .m-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4f46e5, #06b6d4); }
 
-    .meter { margin-bottom: 11px; }
-    .meter-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
-    .track { height: 10px; border-radius: 999px; background: rgba(15,23,42,0.07); overflow: hidden; }
-    .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), var(--brand-2)); }
+    /* Badges */
+    .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .t-ok { background: var(--ok-soft); color: var(--ok); }
+    .t-bad { background: var(--bad-soft); color: var(--bad); }
+    .t-warn { background: var(--warn-soft); color: var(--warn); }
+    .t-sys { background: var(--indigo-soft); color: var(--indigo); }
+    .t-srv { background: #f1f5f9; color: #334155; }
 
     /* Kanban */
     .board { display: grid; grid-template-columns: repeat(6, minmax(265px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
     .lane {
-      background: rgba(255,255,255,0.58); border: 1px solid var(--line);
-      border-radius: 20px; padding: 11px; min-height: 460px; display: flex; flex-direction: column; gap: 10px;
+      background: #e9eef7; border: 1px solid #dbe3f0; border-radius: var(--r-lg);
+      padding: 10px; min-height: 460px; display: flex; flex-direction: column; gap: 9px;
     }
-    .lane.over { outline: 2px dashed var(--brand); background: rgba(79,70,229,0.08); }
-    .lane-h { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; padding: 4px 6px; }
-    .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-    .b-ok { background: #dcfce7; color: #065f46; }
-    .b-bad { background: #fee2e2; color: #991b1b; }
-    .b-warn { background: #fef3c7; color: #92400e; }
-    .b-info { background: #e0e7ff; color: #3730a3; }
-
-    .client-card {
-      background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 13px;
-      cursor: grab; box-shadow: var(--shadow-sm); transition: .16s;
+    .lane.over { outline: 2px dashed var(--indigo); background: var(--indigo-soft); }
+    .lane-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 800; padding: 4px 6px; }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--r-md);
+      padding: 12px; cursor: grab; box-shadow: 0 2px 8px rgba(15,23,42,0.04); transition: .15s;
     }
-    .client-card:hover { transform: translateY(-2px); border-color: rgba(79,70,229,0.35); }
-    .client-card b { display: block; font-size: 14px; margin: 7px 0 4px; }
-    .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .health { display: flex; align-items: center; gap: 6px; margin-top: 9px; font-size: 11px; color: var(--muted); }
-    .hbar { flex: 1; height: 5px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
-    .hbar > i { display: block; height: 100%; border-radius: 999px; }
+    .card:hover { transform: translateY(-2px); border-color: #c7d2fe; }
+    .card b { display: block; font-size: 13.5px; margin: 7px 0 4px; }
+    .card .sub { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+    .card .note-prev { font-size: 11.5px; color: #475569; background: var(--surface-2); padding: 6px 8px; border-radius: 8px; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
     /* Table */
-    .tbl { background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: auto; box-shadow: var(--shadow-sm); }
+    .tbl-box { background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: auto; box-shadow: var(--shadow); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-    th { background: #f8fafc; color: var(--muted); font-size: 12px; }
-    td.wrap { white-space: normal; min-width: 220px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    th { background: var(--surface-2); color: var(--muted); font-size: 12px; position: sticky; top: 0; }
+    td.wrap { white-space: normal; min-width: 230px; max-width: 360px; }
+    tr.row-click:hover td { background: #f8faff; cursor: pointer; }
 
     /* Mobile Dock */
     .dock {
       display: none; position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 45;
-      background: rgba(15,23,42,0.92); backdrop-filter: blur(14px); padding: 6px; border-radius: 999px;
-      box-shadow: var(--shadow-lg); gap: 4px;
+      background: #0b1020; padding: 6px; border-radius: 999px; gap: 4px; box-shadow: var(--shadow);
     }
-    .dock button {
-      border: 0; background: transparent; color: #cbd5e1; padding: 9px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-    }
+    .dock button { border: 0; background: transparent; color: #cbd5e1; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .dock button.active { background: #fff; color: var(--ink); }
-    @media (max-width: 960px) { .dock { display: flex; } }
+    @media (max-width: 980px) { .dock { display: flex; } }
 
-    /* Drawer */
-    .drawer-bg {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(4px);
-      display: none; justify-content: flex-start; z-index: 70;
+    /* Drawer v2 */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(3px);
+      display: none; justify-content: flex-start; /* RTL: opens from right edge */
     }
-    .drawer-bg.open { display: flex; }
+    .backdrop.open { display: flex; }
     .drawer {
-      width: min(520px, 100vw); height: 100%; background: #fff; padding: 20px; overflow-y: auto;
-      box-shadow: var(--shadow-lg);
+      width: min(580px, 100vw); height: 100%; background: var(--surface);
+      display: flex; flex-direction: column; box-shadow: -20px 0 50px rgba(2,6,23,0.28);
     }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; font-size: 13px;
+    .drawer-top {
+      padding: 18px 20px; background: #0b1020; color: #fff;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
     }
+    .drawer-top h2 { margin: 0 0 6px; font-size: 17px; }
+    .stepper {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      padding: 12px 20px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+    }
+    .step {
+      text-align: center; font-size: 11px; font-weight: 700; color: var(--muted);
+      padding: 6px 4px; border-radius: 8px; background: #fff; border: 1px solid var(--line);
+    }
+    .step.done { background: var(--ok-soft); color: var(--ok); border-color: #a7f3d0; }
+    .step.cur { background: var(--indigo-soft); color: var(--indigo); border-color: #c7d2fe; }
+
+    .d-tabs { display: flex; gap: 6px; padding: 12px 20px 0; border-bottom: 1px solid var(--line); }
+    .d-tabs button {
+      border: 0; background: transparent; padding: 9px 14px; font-size: 13px; font-weight: 700;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    }
+    .d-tabs button.active { color: var(--indigo); border-bottom-color: var(--indigo); }
+
+    .drawer-body { padding: 18px 20px 28px; overflow-y: auto; flex: 1; }
+    .quick-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .f-grid { grid-template-columns: 1fr; } }
+    .f-group label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .f-group input, .f-group select, .f-group textarea {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 11px; padding: 10px 12px;
+      font-size: 13px; font-family: inherit; background: #fff; color: var(--ink);
+    }
+    .f-group input:focus, .f-group select:focus, .f-group textarea:focus {
+      outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+    }
+    .drawer-foot {
+      padding: 14px 20px; border-top: 1px solid var(--line); background: var(--surface-2);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+
+    .log-card {
+      border-right: 3px solid var(--indigo); background: var(--surface-2);
+      border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 12.5px;
+    }
+    .log-card small { color: var(--muted); display: block; margin-bottom: 3px; }
 
     /* Toast */
     .toast {
-      position: fixed; bottom: 24px; inset-inline-start: 24px; z-index: 90;
-      background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 14px;
-      font-size: 13px; font-weight: 700; box-shadow: var(--shadow-lg);
-      opacity: 0; transform: translateY(12px); transition: .25s; pointer-events: none;
+      position: fixed; bottom: 22px; left: 22px; z-index: 95;
+      background: #0b1020; color: #fff; padding: 12px 16px; border-radius: 13px;
+      font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 12px;
+      box-shadow: var(--shadow); opacity: 0; transform: translateY(12px); transition: .2s; pointer-events: none;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-in">
-      <div class="logo">
-        <div class="logo-mark">HR</div>
+  <header class="hdr">
+    <div class="hdr-in">
+      <div class="brand">
+        <div class="brand-ic">HR</div>
         <div>
-          <b>PulseHR Studio</b>
-          <span>تجربة مستخدم تفاعلية • 35 عميل</span>
+          <b>PulseHR v2</b>
+          <small>متابعة عملاء مديول HR • 35 عميل</small>
         </div>
       </div>
 
-      <div class="persona-pill" id="personaBar">
-        <button class="active" data-persona="manager">مدير التيم</button>
-        <button data-persona="youssef">يوسف إبراهيم</button>
-        <button data-persona="risk">وضع المخاطر</button>
+      <div class="seg" id="personaSeg">
+        <button class="active" data-p="manager">المدير</button>
+        <button data-p="youssef">يوسف إبراهيم</button>
+        <button data-p="risk">المتوقفون</button>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" id="btnSim">⚡ محاكاة تحديث حي</button>
-        <button class="btn btn-grad" id="btnNew">+ عميل</button>
+        <button class="btn btn-ghost btn-sm" id="btnExport">تصدير JSON</button>
+        <button class="btn btn-ghost btn-sm" id="btnReset">استعادة الأصل</button>
+        <button class="btn btn-primary btn-sm" id="btnAdd">+ عميل جديد</button>
       </div>
     </div>
   </header>
 
-  <div class="shell">
+  <div class="wrap">
     <aside class="side">
-      <button class="nav-btn active" data-tab="overview"><span>لوحة القيادة</span><span>📊</span></button>
-      <button class="nav-btn" data-tab="kanban"><span>لوحة Kanban</span><span>🧩</span></button>
-      <button class="nav-btn" data-tab="table"><span>جدول العملاء</span><span>📋</span></button>
-      <div class="live-box">
-        <div><span class="dot"></span> <b>تجربة وهمية نشطة</b></div>
-        <div id="activityFeed" style="margin-top:8px;color:var(--muted);line-height:1.6"></div>
+      <button class="nav-item active" data-tab="overview"><span>لوحة القيادة</span><span>📊</span></button>
+      <button class="nav-item" data-tab="kanban"><span>لوحة Kanban</span><span>🧩</span></button>
+      <button class="nav-item" data-tab="table"><span>جدول العملاء</span><span>📋</span></button>
+      <div class="pulse-card">
+        <strong style="color:#fff">ملخص سريع</strong>
+        <div class="row"><span>ONYX / M+ / IX</span><b id="sysMix" style="color:#e2e8f0">--</b></div>
+        <div class="row"><span>Cloud / Local</span><b id="srvMix" style="color:#e2e8f0">--</b></div>
+        <div class="row"><span>نسبة التشغيل</span><b id="livePct" style="color:#34d399">--</b></div>
       </div>
     </aside>
 
     <main>
       <section class="hero">
         <div>
-          <h2 id="heroTitle">أهلاً بك — متابعة تنفيذ مديول HR</h2>
-          <p id="heroSub">مؤشرات فورية للأنظمة (ONYX / M+ / IX) مع رصد العملاء المتوقفين وأسباب التعطل.</p>
+          <h1 id="heroTitle">متابعة تنفيذ عملاء HR</h1>
+          <p id="heroSub">اضغط على أي عميل لفتح ملفه الكامل، سجل المتابعات، وخزنة الدخول.</p>
         </div>
-        <div class="hero-chips">
-          <span class="chip" id="chipLive">شغال فعلي: --</span>
-          <span class="chip" id="chipRisk">متوقف: --</span>
+        <div class="hero-stats">
+          <span class="pill" id="pillLive">شغال فعلي: --</span>
+          <span class="pill" id="pillRisk">متوقف: --</span>
         </div>
       </section>
 
       <section class="kpis" id="kpis"></section>
 
-      <section class="toolbar">
-        <input id="search" type="search" placeholder="ابحث باسم العميل، الكود، المنفذ، أو السبب... (Ctrl+K)" />
+      <section class="bar">
+        <input id="q" type="search" placeholder="بحث سريع بالكود، اسم العميل، المنفذ، أو الملاحظات... (Ctrl+K)" />
         <select id="fSys">
           <option value="">كل الأنظمة</option>
           <option>ONYX</option><option>M+</option><option>IX</option>
@@ -301,13 +339,13 @@
       </section>
 
       <section id="tab-overview">
-        <div class="grid-2" style="margin-bottom:14px">
-          <div class="panel"><h3><span>توزيع الحالات</span><span class="badge b-info">مباشر</span></h3><div id="mStatus"></div></div>
-          <div class="panel"><h3><span>أحمال المنفذين</span><span class="badge b-ok">6 أعضاء</span></h3><div id="mImpl"></div></div>
+        <div class="grid-2">
+          <div class="panel"><h3><span>توزيع الحالات</span><span class="tag t-sys">مباشر</span></h3><div id="mStatus"></div></div>
+          <div class="panel"><h3><span>توزيع المنفذين</span><span class="tag t-ok">6 أعضاء</span></h3><div id="mImpl"></div></div>
         </div>
         <div class="panel">
-          <h3><span>عملاء يحتاجون تدخلاً سريعاً</span><span class="badge b-bad">أولوية</span></h3>
-          <div id="riskCards" class="grid-2"></div>
+          <h3><span>عملاء متوقفون يحتاجون متابعة</span><span class="tag t-bad">أولوية</span></h3>
+          <div id="riskGrid" class="grid-2" style="margin-bottom:0"></div>
         </div>
       </section>
 
@@ -316,10 +354,13 @@
       </section>
 
       <section id="tab-table" class="hidden">
-        <div class="tbl">
+        <div class="tbl-box">
           <table>
             <thead>
-              <tr><th>الكود</th><th>العميل</th><th>السيستم</th><th>المنفذ</th><th>الحالة</th><th>السيرفر</th><th>التواصل</th><th>ملاحظات</th></tr>
+              <tr>
+                <th>الكود</th><th>العميل</th><th>السيستم</th><th>المنفذ</th>
+                <th>الحالة</th><th>السيرفر</th><th>التواصل</th><th>ملاحظات</th>
+              </tr>
             </thead>
             <tbody id="tbody"></tbody>
           </table>
@@ -334,105 +375,200 @@
     <button data-tab="table">الجدول</button>
   </nav>
 
-  <div class="drawer-bg" id="drawerBg">
-    <div class="drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <h3 id="dTitle" style="margin:0">تفاصيل العميل</h3>
-        <button class="btn" id="dClose">✕</button>
-      </div>
-      <form id="dForm">
-        <div class="field"><label>اسم العميل</label><input name="name" required /></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <div class="field"><label>السيستم</label><select name="system"><option>ONYX</option><option>M+</option><option>IX</option></select></div>
-          <div class="field"><label>الحالة</label><select name="status"><option>تحت التنفيذ</option><option>فترة التدريب</option><option>تجريبى</option><option>شغال فعلى</option><option>مؤجل</option><option>متوقف</option></select></div>
-          <div class="field"><label>المنفذ</label><input name="implementer" required /></div>
-          <div class="field"><label>السيرفر</label><select name="server"><option value="">غير محدد</option><option>Local server</option><option>Cloud</option></select></div>
-          <div class="field"><label>مسؤول التواصل</label><input name="contactName" /></div>
-          <div class="field"><label>رقم التواصل</label><input name="contactPhone" /></div>
+  <!-- Client Drawer v2 -->
+  <div class="backdrop" id="backdrop">
+    <aside class="drawer" role="dialog" aria-modal="true">
+      <div class="drawer-top">
+        <div>
+          <h2 id="dName">اسم العميل</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="dBadges"></div>
         </div>
-        <div class="field"><label>ملاحظات / سبب التوقف</label><textarea name="notes" rows="3"></textarea></div>
-        <button class="btn btn-grad" type="submit" style="width:100%;justify-content:center">حفظ في التجربة</button>
-      </form>
-    </div>
+        <button class="btn btn-ghost btn-sm" id="dClose">إغلاق ✕</button>
+      </div>
+
+      <div class="stepper" id="dStepper"></div>
+
+      <div class="d-tabs">
+        <button class="active" data-dtab="info">البيانات والمتابعة</button>
+        <button data-dtab="vault">خزنة الدخول</button>
+        <button data-dtab="logs">سجل المتابعات (<span id="logCount">0</span>)</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="quick-bar">
+          <a class="btn btn-sm" id="qaWa" target="_blank" rel="noopener">واتساب</a>
+          <a class="btn btn-sm" id="qaTel">اتصال</a>
+          <button type="button" class="btn btn-sm" id="qaCopyPhone">نسخ الرقم</button>
+        </div>
+
+        <form id="dForm">
+          <div id="dtab-info">
+            <div class="f-grid">
+              <div class="f-group"><label>كود العميل</label><input name="code" type="number" required /></div>
+              <div class="f-group"><label>اسم العميل</label><input name="name" required /></div>
+              <div class="f-group">
+                <label>السيستم</label>
+                <select name="system"><option>ONYX</option><option>M+</option><option>IX</option></select>
+              </div>
+              <div class="f-group">
+                <label>حالة العميل</label>
+                <select name="status">
+                  <option>تحت التنفيذ</option><option>فترة التدريب</option><option>تجريبى</option>
+                  <option>شغال فعلى</option><option>مؤجل</option><option>متوقف</option>
+                </select>
+              </div>
+              <div class="f-group"><label>اسم المنفذ</label><input name="implementer" required /></div>
+              <div class="f-group">
+                <label>نوع السيرفر</label>
+                <select name="server"><option value="">غير محدد</option><option>Local server</option><option>Cloud</option></select>
+              </div>
+              <div class="f-group"><label>مجال العميل</label><input name="industry" /></div>
+              <div class="f-group">
+                <label>حجم العميل</label>
+                <select name="size"><option>كبير</option><option>متوسط</option><option>صغير</option></select>
+              </div>
+              <div class="f-group"><label>مسؤول التواصل</label><input name="contactName" /></div>
+              <div class="f-group"><label>رقم التواصل</label><input name="contactPhone" /></div>
+            </div>
+            <div class="f-group" style="margin-top:12px">
+              <label>ملاحظات / سبب التوقف</label>
+              <textarea name="notes" rows="4"></textarea>
+            </div>
+          </div>
+
+          <div id="dtab-vault" class="hidden">
+            <div class="panel" style="box-shadow:none;background:var(--surface-2)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <strong style="font-size:13.5px">بيانات الاتصال والنظام</strong>
+                <button type="button" class="btn btn-sm" id="btnReveal">إظهار / إخفاء</button>
+              </div>
+              <div class="f-group"><label>اليوزر / AnyDesk</label><input name="anydesk" type="password" /></div>
+              <div class="f-group"><label>الباسورد</label><input name="password" type="password" /></div>
+              <div class="f-group" style="margin-bottom:0"><label>باسورد مدير النظام</label><input name="adminPassword" type="password" /></div>
+            </div>
+          </div>
+        </form>
+
+        <div id="dtab-logs" class="hidden">
+          <div style="display:flex;gap:8px">
+            <input id="logInput" class="btn" style="flex:1;text-align:right;cursor:text" placeholder="اكتب تحديثاً جديداً للعميل..." />
+            <button type="button" class="btn btn-primary" id="btnAddLog">إضافة</button>
+          </div>
+          <div id="logList"></div>
+        </div>
+      </div>
+
+      <div class="drawer-foot">
+        <span style="font-size:12px;color:var(--muted)" id="saveHint">التعديلات تُحفظ محلياً</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn" id="dCancel">إلغاء</button>
+          <button type="submit" form="dForm" class="btn btn-primary">حفظ التعديلات</button>
+        </div>
+      </div>
+    </aside>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast">
+    <span id="toastMsg"></span>
+    <button class="btn btn-sm hidden" id="toastUndo">تراجع</button>
+  </div>
 
   <script>
+    const KEY = "pulsehr_v2_clients";
     const STATUSES = ["تحت التنفيذ","فترة التدريب","تجريبى","شغال فعلى","مؤجل","متوقف"];
+    const PIPELINE = ["تحت التنفيذ","فترة التدريب","تجريبى","شغال فعلى"];
     const SEED = [
-      {code:10001,name:"شركة الإيطالية لاستخلاص الزيوت",system:"ONYX",implementer:"احمد جمعة",industry:"مصنع",size:"كبير",status:"متوقف",contactName:"ايهاب",contactPhone:"1027282607",notes:"العميل يعمل بنظام الفترات البديلة وغير موافق على العمل بطريقة الورديات من خلال شاشة المنح الجماعي او المنح الفردي",server:"Local server"},
-      {code:10002,name:"مينا للمقاولات",system:"ONYX",implementer:"احمد جمعة",industry:"مقاولات وعقارات",size:"كبير",status:"متوقف",contactName:"علاء",contactPhone:"1024458877",notes:"تم انتهاء التدريب لكن التصريح وقف عليهم والمشروع وقف",server:"Local server"},
-      {code:10003,name:"المصرية للصناعات الورقية",system:"ONYX",implementer:"احمد جمعة",industry:"مصنع",size:"متوسط",status:"شغال فعلى",contactName:"رضا",contactPhone:"1015895307",notes:"يعمل بشكل فعلي",server:"Local server"},
-      {code:10004,name:"بن الفلاح",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"كبير",status:"شغال فعلى",contactName:"ابراهيم",contactPhone:"1557567468",notes:"",server:"Cloud"},
-      {code:10005,name:"اولاد جلال",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"تجارى",size:"متوسط",status:"شغال فعلى",contactName:"محمود جلال",contactPhone:"1060143814",notes:"",server:"Local server"},
-      {code:10006,name:"الاتحاد شركات التامين",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"اخرى",size:"متوسط",status:"شغال فعلى",contactName:"محمد",contactPhone:"1007020981",notes:"",server:"Local server"},
-      {code:10007,name:"جمعية الخدمات والرعاية الاجتماعية للعاملين بنك القاهرة",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"اخرى",size:"كبير",status:"شغال فعلى",contactName:"احمد مجدى",contactPhone:"1111080001",notes:"",server:"Local server"},
-      {code:10008,name:"ستيل بلاست",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"كبير",status:"متوقف",contactName:"",contactPhone:"",notes:"مشكلة Static IP لربط البصمة",server:"Local server"},
-      {code:10009,name:"الجيوشي",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"كبير",status:"فترة التدريب",contactName:"محمد",contactPhone:"1096068077",notes:"",server:"Local server"},
-      {code:10010,name:"السكري",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"تجارى",size:"متوسط",status:"شغال فعلى",contactName:"محمد",contactPhone:"1096601376",notes:"",server:"Cloud"},
-      {code:10011,name:"اشرف فرج",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مقاولات وعقارات",size:"متوسط",status:"تجريبى",contactName:"ايهاب",contactPhone:"1091027000",notes:"",server:"Local server"},
-      {code:10012,name:"مصنع روتكس",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"متوسط",status:"شغال فعلى",contactName:"محمد",contactPhone:"1228306634",notes:"",server:"Local server"},
-      {code:10013,name:"فيترو بايركس",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"متوسط",status:"فترة التدريب",contactName:"محمد",contactPhone:"1147992200",notes:"",server:""},
-      {code:10014,name:"طيبة للعطور",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"تجارى",size:"كبير",status:"تجريبى",contactName:"احمد",contactPhone:"1113365786",notes:"",server:""},
-      {code:10015,name:"مدرسة المهدي",system:"M+",implementer:"محمود عبد اللطيف",industry:"اخرى",size:"متوسط",status:"تجريبى",contactName:"أ. مهدي",contactPhone:"1159178635",notes:"",server:"Local server"},
-      {code:10016,name:"المنارة",system:"M+",implementer:"محمود عبد اللطيف",industry:"تجارى",size:"كبير",status:"تجريبى",contactName:"أ. محمد",contactPhone:"1221004273",notes:"",server:"Local server"},
-      {code:10017,name:"دار الاسراء",system:"M+",implementer:"محمود عبد اللطيف",industry:"مستشفى",size:"متوسط",status:"تجريبى",contactName:"د. عبد الرحمن",contactPhone:"1091033034",notes:"",server:"Local server"},
-      {code:10018,name:"الأتربي",system:"M+",implementer:"محمود عبد اللطيف",industry:"مصنع",size:"متوسط",status:"تجريبى",contactName:"أ. خالد",contactPhone:"1093745003",notes:"",server:"Local server"},
-      {code:10019,name:"كابيتال تكستال",system:"M+",implementer:"محمود عبد اللطيف",industry:"مصنع",size:"متوسط",status:"مؤجل",contactName:"أ. هاني",contactPhone:"1149968620",notes:"",server:"Local server"},
-      {code:10020,name:"جاد جروب",system:"M+",implementer:"محمود عبد اللطيف",industry:"مصنع",size:"كبير",status:"مؤجل",contactName:"أ. قاسم",contactPhone:"1224502650",notes:"",server:"Local server"},
-      {code:10021,name:"لاميرا",system:"M+",implementer:"محمود عبد اللطيف",industry:"اخرى",size:"كبير",status:"مؤجل",contactName:"أ. احمد",contactPhone:"1140197855",notes:"",server:"Local server"},
-      {code:10022,name:"هايبر للادوات الكهربائية",system:"M+",implementer:"مصطفى على",industry:"مصنع",size:"صغير",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1286001383",notes:"",server:"Local server"},
-      {code:10023,name:"شركة الامين لصناعه المواسير",system:"ONYX",implementer:"محمد الصاوى",industry:"مصنع",size:"متوسط",status:"فترة التدريب",contactName:"حسام",contactPhone:"1147560060",notes:"",server:"Cloud"},
-      {code:10024,name:"شركة بازار الجمهوريه",system:"ONYX",implementer:"محمد الصاوى",industry:"تجارى",size:"صغير",status:"تجريبى",contactName:"محمد عبدالظاهر",contactPhone:"1017780039",notes:"",server:"Cloud"},
-      {code:10025,name:"شركة تجار العرب",system:"ONYX",implementer:"محمد الصاوى",industry:"مصنع",size:"صغير",status:"تحت التنفيذ",contactName:"شرين",contactPhone:"1021356523",notes:"",server:"Cloud"},
-      {code:10026,name:"شركة مصنع اوفال",system:"ONYX",implementer:"محمد الصاوى",industry:"مصنع",size:"صغير",status:"تحت التنفيذ",contactName:"فتحي",contactPhone:"1062988675",notes:"",server:"Cloud"},
-      {code:10027,name:"مستشفى الزراعيين",system:"M+",implementer:"مصطفى على",industry:"مستشفى",size:"متوسط",status:"تحت التنفيذ",contactName:"",contactPhone:"",notes:"",server:""},
-      {code:10028,name:"مصنع كاسيل",system:"IX",implementer:"يوسف ابراهيم",industry:"مصنع",size:"كبير",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1119885742",notes:"",server:"Local server"},
-      {code:10029,name:"شارى",system:"IX",implementer:"يوسف ابراهيم",industry:"تجارى",size:"متوسط",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1119885742",notes:"",server:"Local server"},
-      {code:10030,name:"الصعيدى للعقارات",system:"IX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"متوسط",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1119885742",notes:"",server:"Local server"},
-      {code:10031,name:"بليدج",system:"IX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"صغير",status:"فترة التدريب",contactName:"ابراهيم",contactPhone:"1205367479",notes:"",server:"Local server"},
-      {code:10032,name:"عمان",system:"ONYX",implementer:"يوسف ابراهيم",industry:"مصنع",size:"كبير",status:"شغال فعلى",contactName:"عاطف",contactPhone:"1032666647",notes:"",server:"Local server"},
-      {code:10033,name:"السلام انترناشونال",system:"ONYX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"كبير",status:"شغال فعلى",contactName:"سامى",contactPhone:"1126845578",notes:"",server:"Cloud"},
-      {code:10034,name:"سوميت",system:"IX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"كبير",status:"تحت التنفيذ",contactName:"",contactPhone:"",notes:"",server:"Local server"},
-      {code:10035,name:"نيت",system:"ONYX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"متوسط",status:"فترة التدريب",contactName:"شريف",contactPhone:"@sgendy",notes:"",server:"Cloud"}
+      {code:10001,name:"شركة الإيطالية لاستخلاص الزيوت",system:"ONYX",implementer:"احمد جمعة",industry:"مصنع",size:"كبير",status:"متوقف",contactName:"ايهاب",contactPhone:"1027282607",notes:"العميل يعمل بنظام الفترات البديلة وغير موافق على العمل بطريقة الورديات من خلال شاشة المنح الجماعي او المنح الفردي وتظهر اشكاليات لدي العميل في الحضور والانصراف بسبب سلوك بصمات الموظف ( المشكلة ليست من طرفنا )",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10002,name:"مينا للمقاولات",system:"ONYX",implementer:"احمد جمعة",industry:"مقاولات وعقارات",size:"كبير",status:"متوقف",contactName:"علاء",contactPhone:"1024458877",notes:"تم انتهاء التدريب واتفقنا انة هيتم احتساب راتب شهر 8 تجريبيا على النظام لاكن التصريح وقف عليهم والمشروع وقف",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10003,name:"المصرية للصناعات الورقية",system:"ONYX",implementer:"احمد جمعة",industry:"مصنع",size:"متوسط",status:"شغال فعلى",contactName:"رضا",contactPhone:"1015895307",notes:"تم الانتهاء من التدريب والتنفيذ والعميل يعمل بشكل فعلي",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10004,name:"بن الفلاح",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"كبير",status:"شغال فعلى",contactName:"ابراهيم",contactPhone:"1557567468",notes:"",server:"Cloud",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10005,name:"اولاد جلال",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"تجارى",size:"متوسط",status:"شغال فعلى",contactName:"محمود جلال",contactPhone:"1060143814",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10006,name:"الاتحاد شركات التامين",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"اخرى",size:"متوسط",status:"شغال فعلى",contactName:"محمد",contactPhone:"1007020981",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10007,name:"جمعية الخدمات والرعاية الاجتماعية للعاملين بنك القاهرة",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"اخرى",size:"كبير",status:"شغال فعلى",contactName:"احمد مجدى",contactPhone:"1111080001",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10008,name:"ستيل بلاست",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"كبير",status:"متوقف",contactName:"",contactPhone:"",notes:"تم انتهاء تدريب والعميل عنده مشكلة لحد دلوقتي مجبش ستيتك ip علشان يربط بصمة",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10009,name:"الجيوشي",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"كبير",status:"فترة التدريب",contactName:"محمد",contactPhone:"1096068077",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10010,name:"السكري",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"تجارى",size:"متوسط",status:"شغال فعلى",contactName:"محمد",contactPhone:"1096601376",notes:"",server:"Cloud",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10011,name:"اشرف فرج",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مقاولات وعقارات",size:"متوسط",status:"تجريبى",contactName:"ايهاب",contactPhone:"1091027000",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10012,name:"مصنع روتكس",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"متوسط",status:"شغال فعلى",contactName:"محمد",contactPhone:"1228306634",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10013,name:"فيترو بايركس",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"متوسط",status:"فترة التدريب",contactName:"محمد",contactPhone:"1147992200",notes:"",server:"",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10014,name:"طيبة للعطور",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"تجارى",size:"كبير",status:"تجريبى",contactName:"احمد",contactPhone:"1113365786",notes:"",server:"",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10015,name:"مدرسة المهدي",system:"M+",implementer:"محمود عبد اللطيف",industry:"اخرى",size:"متوسط",status:"تجريبى",contactName:"أ. مهدي",contactPhone:"1159178635",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10016,name:"المنارة",system:"M+",implementer:"محمود عبد اللطيف",industry:"تجارى",size:"كبير",status:"تجريبى",contactName:"أ. محمد",contactPhone:"1221004273",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10017,name:"دار الاسراء",system:"M+",implementer:"محمود عبد اللطيف",industry:"مستشفى",size:"متوسط",status:"تجريبى",contactName:"د. عبد الرحمن",contactPhone:"1091033034",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10018,name:"الأتربي",system:"M+",implementer:"محمود عبد اللطيف",industry:"مصنع",size:"متوسط",status:"تجريبى",contactName:"أ. خالد",contactPhone:"1093745003",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10019,name:"كابيتال تكستال",system:"M+",implementer:"محمود عبد اللطيف",industry:"مصنع",size:"متوسط",status:"مؤجل",contactName:"أ. هاني",contactPhone:"1149968620",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10020,name:"جاد جروب",system:"M+",implementer:"محمود عبد اللطيف",industry:"مصنع",size:"كبير",status:"مؤجل",contactName:"أ. قاسم",contactPhone:"1224502650",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10021,name:"لاميرا",system:"M+",implementer:"محمود عبد اللطيف",industry:"اخرى",size:"كبير",status:"مؤجل",contactName:"أ. احمد",contactPhone:"1140197855",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10022,name:"هايبر للادوات الكهربائية",system:"M+",implementer:"مصطفى على",industry:"مصنع",size:"صغير",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1286001383",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10023,name:"شركة الامين لصناعه المواسير",system:"ONYX",implementer:"محمد الصاوى",industry:"مصنع",size:"متوسط",status:"فترة التدريب",contactName:"حسام",contactPhone:"1147560060",notes:"",server:"Cloud",anydesk:"I-AMP-U01",password:"123456",adminPassword:"",logs:[]},
+      {code:10024,name:"شركة بازار الجمهوريه",system:"ONYX",implementer:"محمد الصاوى",industry:"تجارى",size:"صغير",status:"تجريبى",contactName:"محمد عبدالظاهر",contactPhone:"1017780039",notes:"",server:"Cloud",anydesk:"I-BZG-U01",password:"123456",adminPassword:"1",logs:[]},
+      {code:10025,name:"شركة تجار العرب",system:"ONYX",implementer:"محمد الصاوى",industry:"مصنع",size:"صغير",status:"تحت التنفيذ",contactName:"شرين",contactPhone:"1021356523",notes:"",server:"Cloud",anydesk:"I-ART-U01",password:"123456789",adminPassword:"1",logs:[]},
+      {code:10026,name:"شركة مصنع اوفال",system:"ONYX",implementer:"محمد الصاوى",industry:"مصنع",size:"صغير",status:"تحت التنفيذ",contactName:"فتحي",contactPhone:"1062988675",notes:"",server:"Cloud",anydesk:"I-OVL-U01",password:"Mf@1611",adminPassword:"1",logs:[]},
+      {code:10027,name:"مستشفى الزراعيين",system:"M+",implementer:"مصطفى على",industry:"مستشفى",size:"متوسط",status:"تحت التنفيذ",contactName:"",contactPhone:"",notes:"",server:"",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10028,name:"مصنع كاسيل",system:"IX",implementer:"يوسف ابراهيم",industry:"مصنع",size:"كبير",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1119885742",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10029,name:"شارى",system:"IX",implementer:"يوسف ابراهيم",industry:"تجارى",size:"متوسط",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1119885742",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10030,name:"الصعيدى للعقارات",system:"IX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"متوسط",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1119885742",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10031,name:"بليدج",system:"IX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"صغير",status:"فترة التدريب",contactName:"ابراهيم",contactPhone:"1205367479",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10032,name:"عمان",system:"ONYX",implementer:"يوسف ابراهيم",industry:"مصنع",size:"كبير",status:"شغال فعلى",contactName:"عاطف",contactPhone:"1032666647",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10033,name:"السلام انترناشونال",system:"ONYX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"كبير",status:"شغال فعلى",contactName:"سامى",contactPhone:"1126845578",notes:"",server:"Cloud",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10034,name:"سوميت",system:"IX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"كبير",status:"تحت التنفيذ",contactName:"",contactPhone:"",notes:"",server:"Local server",anydesk:"",password:"",adminPassword:"",logs:[]},
+      {code:10035,name:"نيت",system:"ONYX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"متوسط",status:"فترة التدريب",contactName:"شريف",contactPhone:"@sgendy",notes:"",server:"Cloud",anydesk:"I-EXP-U01",password:"305070",adminPassword:"",logs:[]}
     ];
 
-    let data = structuredClone(SEED);
+    let clients = load();
     let persona = "manager";
     let editingCode = null;
-    const feed = [
-      "أحمد جمعة أضاف تحديثاً على الإيطالية",
-      "محمود عبد اللطيف نقل المنارة إلى تجريبي",
-      "محمد الصاوى فعّل Cloud لأوفال"
-    ];
+    let isNew = false;
+    let undoFn = null;
 
+    function load() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return structuredClone(SEED);
+        const p = JSON.parse(raw);
+        return Array.isArray(p) && p.length ? p : structuredClone(SEED);
+      } catch { return structuredClone(SEED); }
+    }
+    function save() { localStorage.setItem(KEY, JSON.stringify(clients)); }
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-    const toast = msg => {
-      const t = document.getElementById("toast");
-      t.textContent = msg; t.classList.add("show");
-      clearTimeout(toast._tm); toast._tm = setTimeout(() => t.classList.remove("show"), 2200);
-    };
-    const healthScore = c => c.status === "شغال فعلى" ? 96 : c.status === "تجريبى" ? 78 : c.status === "فترة التدريب" ? 64 : c.status === "تحت التنفيذ" ? 52 : c.status === "مؤجل" ? 35 : 18;
+
+    function toast(msg, onUndo = null) {
+      const el = document.getElementById("toast");
+      const btn = document.getElementById("toastUndo");
+      document.getElementById("toastMsg").textContent = msg;
+      undoFn = onUndo;
+      btn.classList.toggle("hidden", !onUndo);
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+    document.getElementById("toastUndo").onclick = () => { if (undoFn) undoFn(); document.getElementById("toast").classList.remove("show"); };
+
+    function tagStatus(s) {
+      if (s === "شغال فعلى") return "t-ok";
+      if (s === "متوقف") return "t-bad";
+      if (s === "مؤجل") return "t-warn";
+      return "t-sys";
+    }
 
     function fillImpl() {
       const sel = document.getElementById("fImpl");
       const prev = sel.value;
-      const names = [...new Set(data.map(x => x.implementer))];
+      const names = [...new Set(clients.map(c => c.implementer).filter(Boolean))];
       sel.innerHTML = `<option value="">كل المنفذين</option>` + names.map(n => `<option>${esc(n)}</option>`).join("");
       sel.value = persona === "youssef" ? "يوسف ابراهيم" : prev;
     }
 
     function filtered() {
-      const q = document.getElementById("search").value.trim().toLowerCase();
+      const q = document.getElementById("q").value.trim().toLowerCase();
       const sys = document.getElementById("fSys").value;
       const impl = document.getElementById("fImpl").value;
       const st = persona === "risk" ? "متوقف" : document.getElementById("fStatus").value;
-      return data.filter(c => {
+      return clients.filter(c => {
         if (sys && c.system !== sys) return false;
         if (impl && c.implementer !== impl) return false;
         if (st && c.status !== st) return false;
-        if (q && !`${c.code} ${c.name} ${c.implementer} ${c.notes}`.toLowerCase().includes(q)) return false;
+        if (q && !`${c.code} ${c.name} ${c.implementer} ${c.contactName} ${c.notes}`.toLowerCase().includes(q)) return false;
         return true;
       });
     }
@@ -440,69 +576,74 @@
     function render() {
       fillImpl();
       const list = filtered();
-      const live = data.filter(c => c.status === "شغال فعلى").length;
-      const risk = data.filter(c => c.status === "متوقف").length;
-      document.getElementById("chipLive").textContent = `شغال فعلي: ${live}`;
-      document.getElementById("chipRisk").textContent = `متوقف: ${risk}`;
+      const totalAll = clients.length || 1;
+      const liveAll = clients.filter(c => c.status === "شغال فعلى").length;
+      const riskAll = clients.filter(c => c.status === "متوقف").length;
+
+      document.getElementById("pillLive").textContent = `شغال فعلي: ${liveAll}`;
+      document.getElementById("pillRisk").textContent = `متوقف: ${riskAll}`;
+      document.getElementById("livePct").textContent = `${Math.round(liveAll / totalAll * 100)}%`;
+      document.getElementById("sysMix").textContent = `${clients.filter(c=>c.system==="ONYX").length}/${clients.filter(c=>c.system==="M+").length}/${clients.filter(c=>c.system==="IX").length}`;
+      document.getElementById("srvMix").textContent = `${clients.filter(c=>c.server==="Cloud").length}/${clients.filter(c=>c.server==="Local server").length}`;
+
       document.getElementById("heroTitle").textContent =
-        persona === "youssef" ? "منظور المنفذ — يوسف إبراهيم" :
-        persona === "risk" ? "وضع المخاطر — العملاء المتوقفون" :
-        "أهلاً بك — متابعة تنفيذ مديول HR";
+        persona === "youssef" ? "ملفات عملاء يوسف إبراهيم" :
+        persona === "risk" ? "العملاء المتوقفون — أولوية المتابعة" :
+        "متابعة تنفيذ عملاء HR";
 
       document.getElementById("kpis").innerHTML = [
-        ["النتائج المعروضة", list.length, "#4f46e5"],
-        ["شغال فعلي", list.filter(c=>c.status==="شغال فعلى").length, "#10b981"],
-        ["تجريبي", list.filter(c=>c.status==="تجريبى").length, "#06b6d4"],
-        ["فترة التدريب", list.filter(c=>c.status==="فترة التدريب").length, "#8b5cf6"],
-        ["متوقف", list.filter(c=>c.status==="متوقف").length, "#ef4444"]
-      ].map(([l,v,a]) => `<div class="kpi" style="--accent:${a}"><small>${l}</small><div class="num">${v}</div></div>`).join("");
+        ["المعروض", list.length, "#4f46e5"],
+        ["شغال فعلي", list.filter(c=>c.status==="شغال فعلى").length, "#059669"],
+        ["تجريبى", list.filter(c=>c.status==="تجريبى").length, "#0891b2"],
+        ["فترة التدريب", list.filter(c=>c.status==="فترة التدريب").length, "#7c3aed"],
+        ["مؤجل", list.filter(c=>c.status==="مؤجل").length, "#d97706"],
+        ["متوقف", list.filter(c=>c.status==="متوقف").length, "#dc2626"]
+      ].map(([l,v,c]) => `<div class="kpi" style="--c:${c}"><span>${l}</span><strong>${v}</strong></div>`).join("");
 
       const meters = (id, map) => {
         const tot = list.length || 1;
         document.getElementById(id).innerHTML = Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `
-          <div class="meter">
-            <div class="meter-top"><span>${esc(k)}</span><b>${v}</b></div>
-            <div class="track"><div class="fill" style="width:${Math.round(v/tot*100)}%"></div></div>
+          <div class="m-row">
+            <div class="m-head"><span>${esc(k)}</span><b>${v}</b></div>
+            <div class="m-track"><div class="m-fill" style="width:${Math.round(v/tot*100)}%"></div></div>
           </div>`).join("");
       };
-      const bySt = {}, byIm = {};
-      list.forEach(c => { bySt[c.status] = (bySt[c.status]||0)+1; byIm[c.implementer] = (byIm[c.implementer]||0)+1; });
-      meters("mStatus", bySt); meters("mImpl", byIm);
+      const mS = {}, mI = {};
+      list.forEach(c => { mS[c.status]=(mS[c.status]||0)+1; mI[c.implementer]=(mI[c.implementer]||0)+1; });
+      meters("mStatus", mS); meters("mImpl", mI);
 
-      const bad = list.filter(c => c.status === "متوقف").slice(0, 6);
-      document.getElementById("riskCards").innerHTML = bad.map(c => `
-        <div class="client-card" onclick="openEdit(${c.code})">
-          <div style="display:flex;justify-content:space-between">
-            <span class="badge b-bad">متوقف</span><span class="badge b-info">${esc(c.system)}</span>
+      const bad = list.filter(c => c.status === "متوقف");
+      document.getElementById("riskGrid").innerHTML = bad.map(c => `
+        <div class="card" onclick="openDrawer(${c.code})">
+          <div style="display:flex;justify-content:space-between;gap:6px">
+            <span class="tag t-bad">متوقف</span>
+            <span class="tag t-sys">${esc(c.system)}</span>
           </div>
           <b>${esc(c.name)}</b>
-          <div class="meta"><span>${esc(c.implementer)}</span><span>#${c.code}</span></div>
-          <div style="margin-top:6px;font-size:12px;color:var(--muted)">${esc(c.notes || "بانتظار تسجيل سبب التوقف")}</div>
+          <div class="sub"><span>${esc(c.implementer)}</span><span>#${c.code}</span></div>
+          <div class="note-prev">${esc(c.notes || "لم يُسجل سبب التوقف بعد")}</div>
         </div>
-      `).join("") || `<div style="color:var(--muted)">لا يوجد عملاء متوقفون ضمن الفلتر الحالي</div>`;
+      `).join("") || `<div style="color:var(--muted);font-size:13px">لا يوجد عملاء متوقفون بهذا الفلتر</div>`;
 
       document.getElementById("board").innerHTML = STATUSES.map(st => {
         const items = list.filter(c => c.status === st);
-        const cls = st==="شغال فعلى"?"b-ok":st==="متوقف"?"b-bad":st==="مؤجل"?"b-warn":"b-info";
         return `<div class="lane" data-st="${esc(st)}">
-          <div class="lane-h"><span>${esc(st)}</span><span class="badge ${cls}">${items.length}</span></div>
-          ${items.map(c => {
-            const hs = healthScore(c);
-            const hc = hs>75?"#10b981":hs>45?"#f59e0b":"#ef4444";
-            return `<div class="client-card" draggable="true" data-code="${c.code}" onclick="openEdit(${c.code})">
-              <div style="display:flex;justify-content:space-between">
-                <span class="badge b-info">${esc(c.system)}</span>
-                <span style="font-size:11px;color:var(--muted)">${esc(c.server||"")}</span>
+          <div class="lane-top"><span>${esc(st)}</span><span class="tag ${tagStatus(st)}">${items.length}</span></div>
+          ${items.map(c => `
+            <div class="card" draggable="true" data-code="${c.code}" onclick="openDrawer(${c.code})">
+              <div style="display:flex;justify-content:space-between;gap:4px">
+                <span class="tag t-sys">${esc(c.system)}</span>
+                ${c.server ? `<span class="tag t-srv">${esc(c.server)}</span>` : ""}
               </div>
               <b>${esc(c.name)}</b>
-              <div class="meta"><span>${esc(c.implementer)}</span><span>#${c.code}</span></div>
-              <div class="health"><span>صحة الحساب ${hs}%</span><div class="hbar"><i style="width:${hs}%;background:${hc}"></i></div></div>
-            </div>`;
-          }).join("")}
+              <div class="sub"><span>${esc(c.implementer)}</span><span>#${c.code}</span></div>
+              ${c.notes ? `<div class="note-prev">${esc(c.notes)}</div>` : ""}
+            </div>
+          `).join("")}
         </div>`;
       }).join("");
 
-      document.querySelectorAll(".client-card[draggable]").forEach(el => {
+      document.querySelectorAll(".card[draggable]").forEach(el => {
         el.addEventListener("dragstart", e => { e.stopPropagation(); e.dataTransfer.setData("text/plain", el.dataset.code); });
       });
       document.querySelectorAll(".lane").forEach(lane => {
@@ -511,93 +652,190 @@
         lane.addEventListener("drop", e => {
           e.preventDefault(); lane.classList.remove("over");
           const code = Number(e.dataTransfer.getData("text/plain"));
-          const c = data.find(x => x.code === code);
-          if (c) {
-            c.status = lane.dataset.st;
-            feed.unshift(`نُقل ${c.name} إلى ${c.status}`);
-            renderFeed(); render(); toast(`تم نقل ${c.name} إلى ${c.status}`);
-          }
+          const c = clients.find(x => x.code === code);
+          if (!c || c.status === lane.dataset.st) return;
+          const prevStatus = c.status;
+          c.status = lane.dataset.st;
+          c.logs = c.logs || [];
+          c.logs.unshift({ date: new Date().toLocaleString("ar-EG"), text: `نُقل من «${prevStatus}» إلى «${c.status}»` });
+          save(); render();
+          toast(`نُقل ${c.name} إلى ${c.status}`, () => { c.status = prevStatus; save(); render(); });
         });
       });
 
       document.getElementById("tbody").innerHTML = list.map(c => `
-        <tr onclick="openEdit(${c.code})" style="cursor:pointer">
-          <td>${c.code}</td><td><b>${esc(c.name)}</b></td><td>${esc(c.system)}</td>
-          <td>${esc(c.implementer)}</td><td>${esc(c.status)}</td><td>${esc(c.server||"-")}</td>
-          <td>${esc(c.contactName||"")} ${c.contactPhone?`(${esc(c.contactPhone)})`:""}</td>
-          <td class="wrap">${esc(c.notes||"-")}</td>
-        </tr>`).join("");
+        <tr class="row-click" onclick="openDrawer(${c.code})">
+          <td>${c.code}</td><td><b>${esc(c.name)}</b></td>
+          <td><span class="tag t-sys">${esc(c.system)}</span></td>
+          <td>${esc(c.implementer)}</td>
+          <td><span class="tag ${tagStatus(c.status)}">${esc(c.status)}</span></td>
+          <td>${esc(c.server || "-")}</td>
+          <td>${esc(c.contactName || "")} ${c.contactPhone ? `(${esc(c.contactPhone)})` : ""}</td>
+          <td class="wrap">${esc(c.notes || "-")}</td>
+        </tr>
+      `).join("");
     }
 
-    function renderFeed() {
-      document.getElementById("activityFeed").innerHTML = feed.slice(0, 4).map(x => `<div>• ${esc(x)}</div>`).join("");
+    function renderStepper(status) {
+      const idx = PIPELINE.indexOf(status);
+      document.getElementById("dStepper").innerHTML = PIPELINE.map((s, i) => {
+        const cls = status === "شغال فعلى" ? "done" : idx === i ? "cur" : i < idx ? "done" : "";
+        return `<div class="step ${cls}">${esc(s)}</div>`;
+      }).join("");
     }
 
-    function openEdit(code) {
-      editingCode = code;
+    function renderLogs(c) {
+      const logs = (c && c.logs) || [];
+      document.getElementById("logCount").textContent = logs.length;
+      document.getElementById("logList").innerHTML = logs.map(l => `
+        <div class="log-card"><small>${esc(l.date)}</small>${esc(l.text)}</div>
+      `).join("") || `<div style="color:var(--muted);font-size:12.5px;margin-top:12px">لا توجد متابعات مسجلة لهذا العميل بعد.</div>`;
+    }
+
+    function openDrawer(code = null) {
       const f = document.getElementById("dForm");
-      if (!code) {
-        document.getElementById("dTitle").textContent = "إضافة عميل للتجربة";
+      switchDrawerTab("info");
+      if (code === null) {
+        isNew = true; editingCode = null;
         f.reset();
+        f.code.value = clients.reduce((m,c)=>Math.max(m,Number(c.code)||10000),10035) + 1;
+        document.getElementById("dName").textContent = "إضافة عميل جديد";
+        document.getElementById("dBadges").innerHTML = `<span class="tag t-sys">جديد</span>`;
+        renderStepper("تحت التنفيذ");
+        renderLogs(null);
+        document.getElementById("qaWa").style.display = "none";
+        document.getElementById("qaTel").style.display = "none";
       } else {
-        const c = data.find(x => x.code === code);
-        document.getElementById("dTitle").textContent = `${c.name} (#${c.code})`;
+        const c = clients.find(x => x.code === code);
+        if (!c) return;
+        isNew = false; editingCode = code;
         Object.entries(c).forEach(([k,v]) => { if (f[k]) f[k].value = v ?? ""; });
+        document.getElementById("dName").textContent = `${c.name} (#${c.code})`;
+        document.getElementById("dBadges").innerHTML = `
+          <span class="tag t-sys">${esc(c.system)}</span>
+          <span class="tag ${tagStatus(c.status)}">${esc(c.status)}</span>
+          ${c.server ? `<span class="tag t-srv">${esc(c.server)}</span>` : ""}
+        `;
+        renderStepper(c.status);
+        renderLogs(c);
+
+        const digits = (c.contactPhone || "").replace(/\D/g, "");
+        const wa = document.getElementById("qaWa");
+        const tel = document.getElementById("qaTel");
+        if (digits.length >= 9) {
+          const intl = digits.startsWith("20") ? digits : `20${digits.replace(/^0/, "")}`;
+          wa.href = `https://wa.me/${intl}`; wa.style.display = "inline-flex";
+          tel.href = `tel:${digits}`; tel.style.display = "inline-flex";
+        } else { wa.style.display = "none"; tel.style.display = "none"; }
       }
-      document.getElementById("drawerBg").classList.add("open");
+      document.getElementById("backdrop").classList.add("open");
     }
+
+    function switchDrawerTab(t) {
+      document.querySelectorAll(".d-tabs button").forEach(b => b.classList.toggle("active", b.dataset.dtab === t));
+      document.getElementById("dtab-info").classList.toggle("hidden", t !== "info");
+      document.getElementById("dtab-vault").classList.toggle("hidden", t !== "vault");
+      document.getElementById("dtab-logs").classList.toggle("hidden", t !== "logs");
+    }
+    document.querySelectorAll(".d-tabs button").forEach(b => b.onclick = () => switchDrawerTab(b.dataset.dtab));
+
+    document.getElementById("btnReveal").onclick = () => {
+      const f = document.getElementById("dForm");
+      ["anydesk","password","adminPassword"].forEach(k => { f[k].type = f[k].type === "password" ? "text" : "password"; });
+    };
+
+    document.getElementById("qaCopyPhone").onclick = () => {
+      const ph = document.getElementById("dForm").contactPhone.value.trim();
+      if (!ph) return toast("لا يوجد رقم مسجل");
+      navigator.clipboard?.writeText(ph);
+      toast(`تم نسخ الرقم: ${ph}`);
+    };
+
+    document.getElementById("btnAddLog").onclick = () => {
+      if (isNew || editingCode === null) return toast("احفظ العميل أولاً ثم أضف متابعة");
+      const inp = document.getElementById("logInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const c = clients.find(x => x.code === editingCode);
+      c.logs = c.logs || [];
+      c.logs.unshift({ date: new Date().toLocaleString("ar-EG"), text: txt });
+      inp.value = "";
+      save(); renderLogs(c); toast("تمت إضافة المتابعة");
+    };
 
     document.getElementById("dForm").addEventListener("submit", e => {
       e.preventDefault();
       const f = e.target;
-      const patch = {
-        name: f.name.value.trim(), system: f.system.value, status: f.status.value,
-        implementer: f.implementer.value.trim(), server: f.server.value,
-        contactName: f.contactName.value.trim(), contactPhone: f.contactPhone.value.trim(), notes: f.notes.value.trim()
+      const payload = {
+        code: Number(f.code.value),
+        name: f.name.value.trim(),
+        system: f.system.value,
+        status: f.status.value,
+        implementer: f.implementer.value.trim(),
+        server: f.server.value,
+        industry: f.industry.value.trim(),
+        size: f.size.value,
+        contactName: f.contactName.value.trim(),
+        contactPhone: f.contactPhone.value.trim(),
+        notes: f.notes.value.trim(),
+        anydesk: f.anydesk.value,
+        password: f.password.value,
+        adminPassword: f.adminPassword.value
       };
-      if (!editingCode) {
-        const maxCode = data.reduce((m,x)=>Math.max(m,x.code),10035) + 1;
-        data.unshift({ code:maxCode, industry:"مصنع", size:"متوسط", ...patch });
-        toast(`تمت إضافة ${patch.name}`);
+      if (isNew) {
+        if (clients.some(x => x.code === payload.code)) return toast("كود العميل مستخدم بالفعل");
+        clients.unshift({ ...payload, logs: [] });
+        toast(`تمت إضافة ${payload.name}`);
       } else {
-        const c = data.find(x => x.code === editingCode);
-        Object.assign(c, patch);
-        toast(`تم تحديث ${c.name}`);
+        const i = clients.findIndex(x => x.code === editingCode);
+        if (i !== -1) clients[i] = { ...clients[i], ...payload };
+        toast(`تم حفظ تعديلات ${payload.name}`);
       }
-      document.getElementById("drawerBg").classList.remove("open");
-      render();
+      save(); render();
+      document.getElementById("backdrop").classList.remove("open");
     });
 
-    document.getElementById("btnNew").onclick = () => openEdit(null);
-    document.getElementById("dClose").onclick = () => document.getElementById("drawerBg").classList.remove("open");
-    document.getElementById("drawerBg").onclick = e => { if (e.target.id === "drawerBg") e.currentTarget.classList.remove("open"); };
+    const closeDrawer = () => document.getElementById("backdrop").classList.remove("open");
+    document.getElementById("dClose").onclick = closeDrawer;
+    document.getElementById("dCancel").onclick = closeDrawer;
+    document.getElementById("backdrop").onclick = e => { if (e.target.id === "backdrop") closeDrawer(); };
+    document.getElementById("btnAdd").onclick = () => openDrawer(null);
 
-    document.getElementById("btnSim").onclick = () => {
-      const target = data.find(c => c.status === "فترة التدريب") || data[0];
-      target.status = "تجريبى";
-      feed.unshift(`تحديث حي: ${target.name} دخل مرحلة التجريبي`);
-      renderFeed(); render(); toast(`محاكاة: ${target.name} → تجريبى`);
-    };
-
-    document.querySelectorAll("#personaBar button").forEach(b => {
+    document.querySelectorAll("#personaSeg button").forEach(b => {
       b.onclick = () => {
-        document.querySelectorAll("#personaBar button").forEach(x=>x.classList.remove("active"));
+        document.querySelectorAll("#personaSeg button").forEach(x=>x.classList.remove("active"));
         b.classList.add("active");
-        persona = b.dataset.persona;
+        persona = b.dataset.p;
         if (persona !== "youssef") document.getElementById("fImpl").value = "";
         render();
       };
     });
 
-    function switchTab(t) {
+    function setTab(t) {
       ["overview","kanban","table"].forEach(id => document.getElementById("tab-"+id).classList.toggle("hidden", id!==t));
-      document.querySelectorAll(".nav-btn, .dock button").forEach(b => b.classList.toggle("active", b.dataset.tab===t));
+      document.querySelectorAll(".nav-item, .dock button").forEach(b => b.classList.toggle("active", b.dataset.tab===t));
     }
-    document.querySelectorAll(".nav-btn, .dock button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
-    ["search","fSys","fImpl","fStatus"].forEach(id => document.getElementById(id).addEventListener("input", render));
-    window.addEventListener("keydown", e => { if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k") { e.preventDefault(); document.getElementById("search").focus(); } });
+    document.querySelectorAll(".nav-item, .dock button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+    ["q","fSys","fImpl","fStatus"].forEach(id => document.getElementById(id).addEventListener("input", render));
 
-    renderFeed(); render();
+    document.getElementById("btnExport").onclick = () => {
+      const blob = new Blob([JSON.stringify(clients, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pulsehr_clients.json";
+      a.click();
+    };
+    document.getElementById("btnReset").onclick = () => {
+      if (!confirm("استعادة الـ 35 عميل الأصليين ومسح التعديلات المحلية؟")) return;
+      clients = structuredClone(SEED);
+      save(); render(); toast("تمت الاستعادة");
+    };
+    window.addEventListener("keydown", e => {
+      if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k") { e.preventDefault(); document.getElementById("q").focus(); }
+      if (e.key === "Escape") closeDrawer();
+    });
+
+    render();
   </script>
 </body>
 </html>
