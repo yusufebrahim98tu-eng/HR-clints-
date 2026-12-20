@@ -10,48 +10,48 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root, [data-theme="dark"] {
-      --bg: #121417;
-      --bg-glow: radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.12), transparent 36%),
-                 radial-gradient(circle at 88% 8%, rgba(34, 211, 238, 0.10), transparent 40%);
-      --panel: rgba(26, 30, 36, 0.96);
-      --card: rgba(34, 39, 48, 0.92);
-      --card-hover: rgba(43, 49, 60, 0.98);
-      --line: rgba(255, 255, 255, 0.10);
-      --line-strong: rgba(16, 185, 129, 0.36);
-      --ink: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #10b981;
-      --accent-2: #22d3ee;
-      --btn-bg: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
-      --btn-ink: #071411;
+      --bg: #181514;
+      --bg-glow: radial-gradient(circle at 12% 0%, rgba(158, 59, 51, 0.20), transparent 38%),
+                 radial-gradient(circle at 88% 8%, rgba(198, 139, 89, 0.14), transparent 42%);
+      --panel: rgba(34, 29, 27, 0.96);
+      --card: rgba(45, 39, 36, 0.92);
+      --card-hover: rgba(56, 48, 44, 0.98);
+      --line: rgba(244, 236, 224, 0.12);
+      --line-strong: rgba(198, 139, 89, 0.42);
+      --ink: #f4ece0;
+      --muted: #c2b2a3;
+      --accent: #c68b59;
+      --accent-2: #9e3b33;
+      --btn-bg: linear-gradient(135deg, #9e3b33 0%, #c68b59 100%);
+      --btn-ink: #fffdf9;
       --ok: #34d399;
-      --bad: #fb7185;
+      --bad: #f87171;
       --warn: #fbbf24;
-      --info: #22d3ee;
-      --shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
-      --track: rgba(18, 20, 23, 0.72);
+      --info: #e5b887;
+      --shadow: 0 14px 34px rgba(10, 6, 5, 0.42);
+      --track: rgba(24, 21, 20, 0.72);
     }
     [data-theme="light"] {
-      --bg: #f3f6f5;
-      --bg-glow: radial-gradient(circle at 12% 0%, rgba(4, 120, 87, 0.08), transparent 36%),
-                 radial-gradient(circle at 88% 8%, rgba(14, 165, 233, 0.07), transparent 40%);
-      --panel: #ffffff;
-      --card: #f8faf9;
-      --card-hover: #eef4f1;
-      --line: #e2e8e5;
-      --line-strong: rgba(4, 120, 87, 0.35);
-      --ink: #111827;
-      --muted: #4b5563;
-      --accent: #047857;
-      --accent-2: #0284c7;
-      --btn-bg: linear-gradient(135deg, #047857 0%, #0284c7 100%);
-      --btn-ink: #ffffff;
+      --bg: #f5efe6;
+      --bg-glow: radial-gradient(circle at 12% 0%, rgba(158, 59, 51, 0.10), transparent 38%),
+                 radial-gradient(circle at 88% 8%, rgba(198, 139, 89, 0.12), transparent 42%);
+      --panel: #fffdf9;
+      --card: #faf5ee;
+      --card-hover: #f0e7da;
+      --line: #e4d8c8;
+      --line-strong: rgba(158, 59, 51, 0.34);
+      --ink: #221d1b;
+      --muted: #6b5b50;
+      --accent: #9e3b33;
+      --accent-2: #b4743f;
+      --btn-bg: linear-gradient(135deg, #8f3129 0%, #b87742 100%);
+      --btn-ink: #fffdf9;
       --ok: #059669;
-      --bad: #dc2626;
-      --warn: #d97706;
-      --info: #0284c7;
-      --shadow: 0 10px 28px rgba(17, 24, 39, 0.07);
-      --track: #e2e8e5;
+      --bad: #b91c1c;
+      --warn: #b45309;
+      --info: #9a5b2c;
+      --shadow: 0 10px 28px rgba(34, 29, 27, 0.08);
+      --track: #e6dacb;
     }
     * { box-sizing: border-box; }
     body {
@@ -69,6 +69,7 @@
       margin: 9vh auto;
       background: var(--panel);
       border: 1px solid var(--line);
+      border-top: 4px solid var(--accent-2);
       border-radius: 24px;
       padding: 28px;
       box-shadow: var(--shadow);
@@ -85,6 +86,7 @@
       padding: 16px 20px;
       background: var(--panel);
       border: 1px solid var(--line);
+      border-right: 4px solid var(--accent-2);
       border-radius: 20px;
       box-shadow: var(--shadow);
     }
@@ -95,7 +97,7 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--accent);
-      background: rgba(16, 185, 129, 0.12);
+      background: rgba(158, 59, 51, 0.14);
       border: 1px solid var(--line-strong);
       padding: 3px 10px;
       border-radius: 999px;
@@ -123,7 +125,7 @@
       inset: 0 0 auto 0;
       height: 3px;
       background: var(--kpi-accent, var(--accent));
-      opacity: 0.9;
+      opacity: 0.92;
     }
     .kpi .num { font-size: 28px; font-weight: 700; margin-top: 6px; line-height: 1.1; }
     .exec-grid {
@@ -181,7 +183,7 @@
       font-size: 13.5px;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.22);
+      box-shadow: 0 6px 18px rgba(158, 59, 51, 0.28);
     }
     .btn-ghost {
       font-family: inherit;
@@ -199,13 +201,13 @@
     .btn-ghost:hover { background: var(--card-hover); border-color: var(--line-strong); }
     .btn-ghost.active {
       border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.14);
+      background: rgba(198, 139, 89, 0.16);
       color: var(--accent);
       font-weight: 600;
     }
     .note {
       background: var(--card);
-      border-right: 3px solid var(--accent-2);
+      border-right: 3px solid var(--accent);
       border-radius: 12px;
       padding: 11px 14px;
       margin-top: 10px;
@@ -232,9 +234,9 @@
       white-space: nowrap;
     }
     .b-ok { background: rgba(16, 185, 129, 0.15); color: var(--ok); }
-    .b-bad { background: rgba(244, 63, 94, 0.15); color: var(--bad); }
-    .b-warn { background: rgba(245, 158, 11, 0.15); color: var(--warn); }
-    .b-info { background: rgba(34, 211, 238, 0.15); color: var(--info); }
+    .b-bad { background: rgba(239, 68, 68, 0.16); color: var(--bad); }
+    .b-warn { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
+    .b-info { background: rgba(198, 139, 89, 0.18); color: var(--info); }
     .bar-row { margin-top: 12px; }
     .bar-track {
       height: 8px;
@@ -273,7 +275,7 @@
     }
     .kanban-col.drag-over {
       border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.08);
+      background: rgba(198, 139, 89, 0.10);
     }
     .kanban-col-head {
       display: flex;
@@ -329,7 +331,7 @@
 <body>
   <section id="authView" class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <div class="brand-tag" style="margin:0">PulseHR • Graphite &amp; Emerald</div>
+      <div class="brand-tag" style="margin:0">PulseHR • Terracotta &amp; Cream</div>
       <button class="btn-ghost" type="button" id="themeBtnAuth" style="padding:5px 10px;font-size:12px">☀️ فاتح</button>
     </div>
     <h2 style="margin:0 0 6px;font-weight:700">تسجيل الدخول</h2>
@@ -635,16 +637,9 @@
       }).join("");
     }
 
-    window.onCardDragStart = (e, code) => {
-      e.dataTransfer.setData("text/plain", String(code));
-    };
-    window.onStageDragOver = (e) => {
-      e.preventDefault();
-      e.currentTarget.classList.add("drag-over");
-    };
-    window.onStageDragLeave = (e) => {
-      e.currentTarget.classList.remove("drag-over");
-    };
+    window.onCardDragStart = (e, code) => { e.dataTransfer.setData("text/plain", String(code)); };
+    window.onStageDragOver = (e) => { e.preventDefault(); e.currentTarget.classList.add("drag-over"); };
+    window.onStageDragLeave = (e) => { e.currentTarget.classList.remove("drag-over"); };
     window.onStageDrop = async (e, stage) => {
       e.preventDefault();
       e.currentTarget.classList.remove("drag-over");
