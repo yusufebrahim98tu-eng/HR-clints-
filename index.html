@@ -3,433 +3,190 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseHR v3.1 — Full-Width Feed</title>
+  <title>PulseHR — بوابة المتابعة والصلاحيات</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #090d16;
-      --panel: #111827;
-      --card: #151e31;
-      --line: rgba(255,255,255,0.09);
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --grad: linear-gradient(135deg, #f59e0b, #ec4899, #6366f1);
-      --ok: #10b981;
-      --bad: #ef4444;
-      --warn: #f59e0b;
-      --info: #38bdf8;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: radial-gradient(1200px 460px at 85% -6%, rgba(99,102,241,0.22), transparent 60%), var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      padding-bottom: 84px;
-    }
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(18px);
-      background: rgba(9,13,22,0.85);
-      border-bottom: 1px solid var(--line);
-    }
-    .topbar-in {
-      max-width: 1560px; margin: 0 auto; padding: 12px 20px;
-      display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-ring {
-      width: 40px; height: 40px; border-radius: 14px; padding: 2px; background: var(--grad);
-      display: grid; place-items: center;
-    }
-    .brand-ring > i {
-      width: 100%; height: 100%; border-radius: 12px; background: var(--bg);
-      display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 13px;
-    }
-    .btn {
-      border: 1px solid var(--line); background: var(--panel); color: var(--ink);
-      padding: 8px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-    }
-    .btn.active { border-color: rgba(99,102,241,0.7); background: rgba(99,102,241,0.18); }
-    .btn-grad { border: 0; background: var(--grad); color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
-
-    .shell {
-      max-width: 1560px; margin: 16px auto; padding: 0 20px;
-      display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px;
-    }
-    @media (max-width: 1080px) { .shell { grid-template-columns: 1fr; } .side-col { display: none; } }
-
-    .stories {
-      display: flex; gap: 12px; overflow-x: auto; padding: 12px 14px;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 20px; margin-bottom: 14px;
-    }
-    .story {
-      flex: 0 0 auto; width: 82px; text-align: center; cursor: pointer; border: 0; background: transparent; color: var(--ink);
-    }
-    .ring {
-      width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 50%; padding: 2.5px;
-      background: var(--grad); display: grid; place-items: center;
-    }
-    .ring.risk { background: linear-gradient(135deg, #ef4444, #f97316); }
-    .ring.muted { background: rgba(255,255,255,0.18); }
-    .ring > span {
-      width: 100%; height: 100%; border-radius: 50%; background: var(--bg);
-      display: grid; place-items: center; font-weight: 800; font-size: 13px;
-    }
-    .story small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    @media (max-width: 720px) { .filters { grid-template-columns: 1fr; } }
-    .filters input, .filters select {
-      background: var(--panel); color: var(--ink); border: 1px solid var(--line);
-      border-radius: 12px; padding: 10px 12px; font-size: 13px; width: 100%;
-    }
-
-    /* Full-width Feed Grid */
-    .feed-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .feed-grid.single { grid-template-columns: minmax(0, 1fr); }
-    @media (max-width: 820px) { .feed-grid { grid-template-columns: minmax(0, 1fr); } }
-
-    .feed-card {
-      background: var(--panel); border: 1px solid var(--line); border-radius: 22px;
-      overflow: hidden; box-shadow: 0 14px 34px rgba(0,0,0,0.28);
-      display: flex; flex-direction: column;
-    }
-    .feed-head {
-      padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 50%; background: rgba(99,102,241,0.18);
-      border: 1px solid rgba(99,102,241,0.4); display: grid; place-items: center; font-weight: 800; font-size: 12px; flex-shrink: 0;
-    }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
-    .b-ok { background: rgba(16,185,129,0.16); color: #34d399; }
-    .b-bad { background: rgba(239,68,68,0.16); color: #f87171; }
-    .b-warn { background: rgba(245,158,11,0.16); color: #fbbf24; }
-    .b-info { background: rgba(56,189,248,0.16); color: #7dd3fc; }
-
-    .feed-body { padding: 0 16px 14px; flex: 1; }
-    .feed-body h3 { margin: 0 0 6px; font-size: 16px; cursor: pointer; }
-    .meta-row { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
-    .note-box {
-      margin-top: 10px; padding: 11px 13px; border-radius: 14px;
-      background: var(--card); border: 1px solid var(--line); font-size: 13px; color: #e2e8f0;
-    }
-    .feed-actions {
-      padding: 10px 16px; border-top: 1px solid var(--line);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-
-    .side-card {
-      position: sticky; top: 76px;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 16px;
-    }
-    .kpi-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .kpi-mini div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 11px; }
-    .kpi-mini strong { display: block; font-size: 20px; }
-    .kpi-mini small { color: var(--muted); font-size: 11px; }
-
-    .kanban-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-    .k-col { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 10px; }
-    .k-item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin-top: 8px; cursor: pointer; }
-
-    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; justify-content: flex-start; z-index: 80; }
-    .backdrop.open { display: flex; }
-    .drawer { width: min(520px, 100vw); height: 100%; background: var(--panel); border-left: 1px solid var(--line); padding: 20px; overflow-y: auto; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px;
-    }
-    .dock {
-      display: none; position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 50;
-      background: rgba(17,24,39,0.94); border: 1px solid var(--line); border-radius: 999px; padding: 6px; gap: 4px;
-    }
-    .dock button { border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 999px; font-weight: 700; cursor: pointer; }
-    .dock button.active { background: var(--grad); color: #fff; }
-    @media (max-width: 1080px) { .dock { display: flex; } }
-    .hidden { display: none !important; }
+    :root { --bg:#090d16; --panel:#111827; --card:#151e31; --line:rgba(255,255,255,.1); --ink:#f8fafc; --muted:#94a3b8; --grad:linear-gradient(135deg,#f59e0b,#ec4899,#6366f1); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; }
+    .box { max-width:420px; margin:8vh auto; background:var(--panel); border:1px solid var(--line); border-radius:22px; padding:24px; }
+    .wrap { max-width:1440px; margin:0 auto; padding:18px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:16px; }
+    input,select,textarea { width:100%; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
+    .btn { background:var(--grad); color:#fff; border:0; border-radius:12px; padding:10px 14px; font-weight:700; cursor:pointer; }
+    .btn-ghost { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:8px 12px; cursor:pointer; }
+    .note { background:var(--card); border-right:3px solid #6366f1; border-radius:10px; padding:9px 12px; margin-top:8px; font-size:13px; }
+    .hidden { display:none !important; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { padding:10px; border-bottom:1px solid var(--line); text-align:right; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-in">
-      <div class="brand">
-        <div class="brand-ring"><i>HR</i></div>
-        <div>
-          <strong style="font-size:15px">PulseHR</strong>
-          <div style="font-size:11px;color:var(--muted)">متابعة عملاء HR • عرض كامل</div>
-        </div>
+  <section id="authView" class="box">
+    <h2 style="margin:0 0 6px">تسجيل الدخول — PulseHR</h2>
+    <p style="color:var(--muted);font-size:13px;margin:0 0 16px">كل مهندس يرى عملاءه فقط حسب صلاحياته.</p>
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="البريد الإلكتروني" required />
+      <input id="password" type="password" placeholder="كلمة المرور" required />
+      <button class="btn" style="width:100%" type="submit">دخول</button>
+    </form>
+    <div id="authMsg" style="color:#f87171;font-size:13px;margin-top:10px"></div>
+  </section>
+
+  <section id="appView" class="wrap hidden">
+    <div class="top">
+      <div>
+        <strong id="whoName"></strong>
+        <div id="whoMeta" style="font-size:12px;color:var(--muted)"></div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <button class="btn btn-sm active" data-view="feed">Feed</button>
-        <button class="btn btn-sm" data-view="kanban">Kanban</button>
-        <button class="btn btn-sm" id="btnCols" title="تبديل عدد الأعمدة">2 عمود</button>
-        <button class="btn btn-sm btn-grad" id="btnNew">+ عميل</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-ghost" data-tab="clients">العملاء</button>
+        <button class="btn-ghost hidden" id="tabUsersBtn" data-tab="users">المستخدمون</button>
+        <button class="btn-ghost" id="logoutBtn">خروج</button>
       </div>
     </div>
-  </header>
 
-  <div class="shell">
-    <main>
-      <section class="stories" id="stories"></section>
+    <div id="tab-clients" class="grid"></div>
 
-      <section class="filters">
-        <input id="q" type="search" placeholder="ابحث باسم العميل، الكود، أو السبب..." />
-        <select id="fSys"><option value="">كل الأنظمة</option><option>ONYX</option><option>M+</option><option>IX</option></select>
-        <select id="fStatus">
-          <option value="">كل الحالات</option>
-          <option>شغال فعلى</option><option>تجريبى</option><option>فترة التدريب</option>
-          <option>تحت التنفيذ</option><option>مؤجل</option><option>متوقف</option>
+    <div id="tab-users" class="card hidden">
+      <h3 style="margin-top:0">إضافة مستخدم جديد</h3>
+      <form id="userForm" class="grid">
+        <input name="full_name" placeholder="الاسم الكامل (مثال: يوسف إبراهيم)" required />
+        <input name="email" type="email" placeholder="البريد الإلكتروني / اليوزر" required />
+        <input name="password" type="password" placeholder="كلمة المرور (6 أحرف فأكثر)" required />
+        <select name="role">
+          <option value="engineer">مهندس (يرى عملاءه فقط)</option>
+          <option value="admin">مدير (يرى كل العملاء)</option>
         </select>
-      </section>
-
-      <section id="view-feed" class="feed-grid"></section>
-      <section id="view-kanban" class="hidden"><div class="kanban-grid" id="kanban"></div></section>
-    </main>
-
-    <aside class="side-col">
-      <div class="side-card">
-        <strong style="font-size:14px">نبض الفريق الآن</strong>
-        <div class="kpi-mini" id="sideKpis"></div>
-        <div id="sysBreakdown" style="margin-top:14px;font-size:12px;color:var(--muted)"></div>
-      </div>
-    </aside>
-  </div>
-
-  <nav class="dock">
-    <button class="active" data-view="feed">Feed</button>
-    <button data-view="kanban">Kanban</button>
-  </nav>
-
-  <div class="backdrop" id="backdrop">
-    <aside class="drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <h3 id="dTitle" style="margin:0">ملف العميل</h3>
-        <button class="btn btn-sm" id="dClose">✕</button>
-      </div>
-      <form id="dForm">
-        <div class="field"><label>اسم العميل</label><input name="name" required /></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div class="field"><label>السيستم</label><select name="system"><option>ONYX</option><option>M+</option><option>IX</option></select></div>
-          <div class="field"><label>الحالة</label><select name="status"><option>تحت التنفيذ</option><option>فترة التدريب</option><option>تجريبى</option><option>شغال فعلى</option><option>مؤجل</option><option>متوقف</option></select></div>
-          <div class="field"><label>المنفذ</label><input name="implementer" required /></div>
-          <div class="field"><label>السيرفر</label><select name="server"><option value="">غير محدد</option><option>Local server</option><option>Cloud</option></select></div>
-          <div class="field"><label>مسؤول التواصل</label><input name="contactName" /></div>
-          <div class="field"><label>رقم التواصل</label><input name="contactPhone" /></div>
-        </div>
-        <div class="field"><label>ملاحظات / سبب التوقف</label><textarea name="notes" rows="4"></textarea></div>
-        <div class="field"><label>AnyDesk / يوزر</label><input name="anydesk" /></div>
-        <div class="field"><label>الباسورد</label><input name="password" /></div>
-        <button class="btn btn-grad" type="submit" style="width:100%">حفظ التحديث</button>
+        <button class="btn" type="submit" style="grid-column:1/-1">إنشاء الحساب</button>
       </form>
-    </aside>
-  </div>
+      <div style="overflow:auto;margin-top:14px">
+        <table>
+          <thead><tr><th>الاسم</th><th>الإيميل</th><th>الصلاحية</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
   <script>
-    const KEY = "pulsehr_v3_clients";
-    const STATUSES = ["متوقف","تجريبى","فترة التدريب","تحت التنفيذ","مؤجل","شغال فعلى"];
-    const SEED = [
-      {code:10001,name:"شركة الإيطالية لاستخلاص الزيوت",system:"ONYX",implementer:"احمد جمعة",industry:"مصنع",size:"كبير",status:"متوقف",contactName:"ايهاب",contactPhone:"1027282607",notes:"العميل يعمل بنظام الفترات البديلة وغير موافق على العمل بطريقة الورديات من خلال شاشة المنح الجماعي او المنح الفردي",server:"Local server",anydesk:"",password:"",liked:true},
-      {code:10002,name:"مينا للمقاولات",system:"ONYX",implementer:"احمد جمعة",industry:"مقاولات وعقارات",size:"كبير",status:"متوقف",contactName:"علاء",contactPhone:"1024458877",notes:"تم انتهاء التدريب لكن التصريح وقف عليهم والمشروع وقف",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10003,name:"المصرية للصناعات الورقية",system:"ONYX",implementer:"احمد جمعة",industry:"مصنع",size:"متوسط",status:"شغال فعلى",contactName:"رضا",contactPhone:"1015895307",notes:"تم الانتهاء من التدريب والتنفيذ والعميل يعمل بشكل فعلي",server:"Local server",anydesk:"",password:"",liked:true},
-      {code:10004,name:"بن الفلاح",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"كبير",status:"شغال فعلى",contactName:"ابراهيم",contactPhone:"1557567468",notes:"",server:"Cloud",anydesk:"",password:"",liked:false},
-      {code:10005,name:"اولاد جلال",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"تجارى",size:"متوسط",status:"شغال فعلى",contactName:"محمود جلال",contactPhone:"1060143814",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10006,name:"الاتحاد شركات التامين",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"اخرى",size:"متوسط",status:"شغال فعلى",contactName:"محمد",contactPhone:"1007020981",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10007,name:"جمعية الخدمات والرعاية الاجتماعية للعاملين بنك القاهرة",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"اخرى",size:"كبير",status:"شغال فعلى",contactName:"احمد مجدى",contactPhone:"1111080001",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10008,name:"ستيل بلاست",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"كبير",status:"متوقف",contactName:"",contactPhone:"",notes:"مشكلة Static IP لربط البصمة",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10009,name:"الجيوشي",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"كبير",status:"فترة التدريب",contactName:"محمد",contactPhone:"1096068077",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10010,name:"السكري",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"تجارى",size:"متوسط",status:"شغال فعلى",contactName:"محمد",contactPhone:"1096601376",notes:"",server:"Cloud",anydesk:"",password:"",liked:false},
-      {code:10011,name:"اشرف فرج",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مقاولات وعقارات",size:"متوسط",status:"تجريبى",contactName:"ايهاب",contactPhone:"1091027000",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10012,name:"مصنع روتكس",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"متوسط",status:"شغال فعلى",contactName:"محمد",contactPhone:"1228306634",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10013,name:"فيترو بايركس",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"مصنع",size:"متوسط",status:"فترة التدريب",contactName:"محمد",contactPhone:"1147992200",notes:"",server:"",anydesk:"",password:"",liked:false},
-      {code:10014,name:"طيبة للعطور",system:"ONYX",implementer:"احمد عبدالمهيمين",industry:"تجارى",size:"كبير",status:"تجريبى",contactName:"احمد",contactPhone:"1113365786",notes:"",server:"",anydesk:"",password:"",liked:false},
-      {code:10015,name:"مدرسة المهدي",system:"M+",implementer:"محمود عبد اللطيف",industry:"اخرى",size:"متوسط",status:"تجريبى",contactName:"أ. مهدي",contactPhone:"1159178635",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10016,name:"المنارة",system:"M+",implementer:"محمود عبد اللطيف",industry:"تجارى",size:"كبير",status:"تجريبى",contactName:"أ. محمد",contactPhone:"1221004273",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10017,name:"دار الاسراء",system:"M+",implementer:"محمود عبد اللطيف",industry:"مستشفى",size:"متوسط",status:"تجريبى",contactName:"د. عبد الرحمن",contactPhone:"1091033034",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10018,name:"الأتربي",system:"M+",implementer:"محمود عبد اللطيف",industry:"مصنع",size:"متوسط",status:"تجريبى",contactName:"أ. خالد",contactPhone:"1093745003",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10019,name:"كابيتال تكستال",system:"M+",implementer:"محمود عبد اللطيف",industry:"مصنع",size:"متوسط",status:"مؤجل",contactName:"أ. هاني",contactPhone:"1149968620",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10020,name:"جاد جروب",system:"M+",implementer:"محمود عبد اللطيف",industry:"مصنع",size:"كبير",status:"مؤجل",contactName:"أ. قاسم",contactPhone:"1224502650",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10021,name:"لاميرا",system:"M+",implementer:"محمود عبد اللطيف",industry:"اخرى",size:"كبير",status:"مؤجل",contactName:"أ. احمد",contactPhone:"1140197855",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10022,name:"هايبر للادوات الكهربائية",system:"M+",implementer:"مصطفى على",industry:"مصنع",size:"صغير",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1286001383",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10023,name:"شركة الامين لصناعه المواسير",system:"ONYX",implementer:"محمد الصاوى",industry:"مصنع",size:"متوسط",status:"فترة التدريب",contactName:"حسام",contactPhone:"1147560060",notes:"",server:"Cloud",anydesk:"I-AMP-U01",password:"123456",liked:false},
-      {code:10024,name:"شركة بازار الجمهوريه",system:"ONYX",implementer:"محمد الصاوى",industry:"تجارى",size:"صغير",status:"تجريبى",contactName:"محمد عبدالظاهر",contactPhone:"1017780039",notes:"",server:"Cloud",anydesk:"I-BZG-U01",password:"123456",liked:false},
-      {code:10025,name:"شركة تجار العرب",system:"ONYX",implementer:"محمد الصاوى",industry:"مصنع",size:"صغير",status:"تحت التنفيذ",contactName:"شرين",contactPhone:"1021356523",notes:"",server:"Cloud",anydesk:"I-ART-U01",password:"123456789",liked:false},
-      {code:10026,name:"شركة مصنع اوفال",system:"ONYX",implementer:"محمد الصاوى",industry:"مصنع",size:"صغير",status:"تحت التنفيذ",contactName:"فتحي",contactPhone:"1062988675",notes:"",server:"Cloud",anydesk:"I-OVL-U01",password:"Mf@1611",liked:false},
-      {code:10027,name:"مستشفى الزراعيين",system:"M+",implementer:"مصطفى على",industry:"مستشفى",size:"متوسط",status:"تحت التنفيذ",contactName:"",contactPhone:"",notes:"",server:"",anydesk:"",password:"",liked:false},
-      {code:10028,name:"مصنع كاسيل",system:"IX",implementer:"يوسف ابراهيم",industry:"مصنع",size:"كبير",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1119885742",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10029,name:"شارى",system:"IX",implementer:"يوسف ابراهيم",industry:"تجارى",size:"متوسط",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1119885742",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10030,name:"الصعيدى للعقارات",system:"IX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"متوسط",status:"متوقف",contactName:"عبدالرحمن",contactPhone:"1119885742",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10031,name:"بليدج",system:"IX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"صغير",status:"فترة التدريب",contactName:"ابراهيم",contactPhone:"1205367479",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10032,name:"عمان",system:"ONYX",implementer:"يوسف ابراهيم",industry:"مصنع",size:"كبير",status:"شغال فعلى",contactName:"عاطف",contactPhone:"1032666647",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10033,name:"السلام انترناشونال",system:"ONYX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"كبير",status:"شغال فعلى",contactName:"سامى",contactPhone:"1126845578",notes:"",server:"Cloud",anydesk:"",password:"",liked:false},
-      {code:10034,name:"سوميت",system:"IX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"كبير",status:"تحت التنفيذ",contactName:"",contactPhone:"",notes:"",server:"Local server",anydesk:"",password:"",liked:false},
-      {code:10035,name:"نيت",system:"ONYX",implementer:"يوسف ابراهيم",industry:"مقاولات وعقارات",size:"متوسط",status:"فترة التدريب",contactName:"شريف",contactPhone:"@sgendy",notes:"",server:"Cloud",anydesk:"I-EXP-U01",password:"305070",liked:false}
-    ];
+    const SUPABASE_URL = "https://xusmlvsiadwtwsfywwhm.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_n4IqmxAOyCbcqXj4lVAubQ_OnsiYuGG";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let clients = load();
-    let activeImpl = "";
-    let editingCode = null;
+    let currentProfile = null;
+    let clients = [];
+
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-    function load() {
-      try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : structuredClone(SEED); } catch { return structuredClone(SEED); }
-    }
-    function save() { localStorage.setItem(KEY, JSON.stringify(clients)); }
 
-    function badgeClass(s) {
-      if (s === "شغال فعلى") return "b-ok";
-      if (s === "متوقف") return "b-bad";
-      if (s === "مؤجل") return "b-warn";
-      return "b-info";
-    }
-
-    function renderStories() {
-      const impls = [...new Set(clients.map(c => c.implementer))];
-      const el = document.getElementById("stories");
-      const allRing = activeImpl === "" ? "" : "muted";
-      el.innerHTML = `<button class="story" onclick="setImpl('')"><div class="ring ${allRing}"><span>الكل</span></div><small>35 عميل</small></button>` +
-        impls.map(name => {
-          const mine = clients.filter(c => c.implementer === name);
-          const hasRisk = mine.some(c => c.status === "متوقف");
-          const ring = activeImpl === name ? "" : (hasRisk ? "risk" : "muted");
-          const initials = name.split(" ").slice(0,2).map(w=>w[0]).join("");
-          return `<button class="story" onclick="setImpl('${esc(name)}')"><div class="ring ${ring}"><span>${esc(initials)}</span></div><small>${esc(name)}</small></button>`;
-        }).join("");
-    }
-    window.setImpl = name => { activeImpl = name; render(); };
-
-    function filtered() {
-      const q = document.getElementById("q").value.trim().toLowerCase();
-      const sys = document.getElementById("fSys").value;
-      const st = document.getElementById("fStatus").value;
-      return clients.filter(c => {
-        if (activeImpl && c.implementer !== activeImpl) return false;
-        if (sys && c.system !== sys) return false;
-        if (st && c.status !== st) return false;
-        if (q && !`${c.code} ${c.name} ${c.implementer} ${c.notes}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-    }
-
-    function render() {
-      renderStories();
-      const list = filtered();
-      const onyx = clients.filter(c=>c.system==="ONYX").length;
-      const mplus = clients.filter(c=>c.system==="M+").length;
-      const ix = clients.filter(c=>c.system==="IX").length;
-
-      document.getElementById("sideKpis").innerHTML = `
-        <div><strong>${clients.length}</strong><small>إجمالي</small></div>
-        <div><strong style="color:var(--ok)">${clients.filter(c=>c.status==="شغال فعلى").length}</strong><small>شغال فعلي</small></div>
-        <div><strong style="color:var(--bad)">${clients.filter(c=>c.status==="متوقف").length}</strong><small>متوقف</small></div>
-        <div><strong style="color:var(--info)">${list.length}</strong><small>معروض</small></div>
-      `;
-      document.getElementById("sysBreakdown").innerHTML = `
-        <div style="display:flex;justify-content:space-between;margin-top:6px"><span>ONYX</span><b>${onyx}</b></div>
-        <div style="display:flex;justify-content:space-between;margin-top:6px"><span>M+</span><b>${mplus}</b></div>
-        <div style="display:flex;justify-content:space-between;margin-top:6px"><span>IX</span><b>${ix}</b></div>
-      `;
-
-      document.getElementById("view-feed").innerHTML = list.map(c => {
-        const digits = (c.contactPhone || "").replace(/\D/g, "");
-        const wa = digits.length >= 9 ? `https://wa.me/${digits.startsWith("20") ? digits : "20"+digits.replace(/^0/,"")}` : "";
-        return `
-          <article class="feed-card">
-            <div class="feed-head">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0">
-                <div class="avatar">${esc(c.system)}</div>
-                <div style="min-width:0">
-                  <strong style="font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.implementer)}</strong>
-                  <div style="font-size:11.5px;color:var(--muted)">#${c.code} • ${esc(c.server || "غير محدد")}</div>
-                </div>
-              </div>
-              <span class="badge ${badgeClass(c.status)}">${esc(c.status)}</span>
-            </div>
-            <div class="feed-body">
-              <h3 onclick="openEdit(${c.code})">${esc(c.name)}</h3>
-              <div class="meta-row">
-                <span>${esc(c.industry || "")}</span>
-                <span>• ${esc(c.size || "")}</span>
-                ${c.contactName ? `<span>• ${esc(c.contactName)} (${esc(c.contactPhone)})</span>` : ""}
-              </div>
-              ${c.notes ? `<div class="note-box">${esc(c.notes)}</div>` : ""}
-            </div>
-            <div class="feed-actions">
-              <div style="display:flex;gap:6px">
-                <button class="btn btn-sm" onclick="toggleLike(${c.code})">${c.liked ? "★ مميز" : "☆ تمييز"}</button>
-                <button class="btn btn-sm" onclick="openEdit(${c.code})">تعديل / خزنة</button>
-              </div>
-              ${wa ? `<a class="btn btn-sm" style="text-decoration:none" href="${wa}" target="_blank" rel="noopener">واتساب</a>` : ""}
-            </div>
-          </article>
-        `;
-      }).join("") || `<div class="feed-card" style="padding:20px;color:var(--muted)">لا توجد نتائج مطابقة</div>`;
-
-      document.getElementById("kanban").innerHTML = STATUSES.map(st => {
-        const items = list.filter(c => c.status === st);
-        return `<div class="k-col">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong style="font-size:13px">${esc(st)}</strong>
-            <span class="badge ${badgeClass(st)}">${items.length}</span>
-          </div>
-          ${items.map(c => `<div class="k-item" onclick="openEdit(${c.code})"><strong>${esc(c.name)}</strong><div style="font-size:11.5px;color:var(--muted)">${esc(c.implementer)} • ${esc(c.system)}</div></div>`).join("")}
-        </div>`;
-      }).join("");
-    }
-
-    window.toggleLike = code => { const c = clients.find(x => x.code === code); if (c) { c.liked = !c.liked; save(); render(); } };
-    window.openEdit = code => {
-      editingCode = code;
-      const f = document.getElementById("dForm");
-      if (!code) { f.reset(); document.getElementById("dTitle").textContent = "إضافة عميل"; }
-      else {
-        const c = clients.find(x => x.code === code);
-        document.getElementById("dTitle").textContent = `${c.name} (#${c.code})`;
-        Object.entries(c).forEach(([k,v]) => { if (f[k]) f[k].value = v ?? ""; });
+    async function boot() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        document.getElementById("authView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        return;
       }
-      document.getElementById("backdrop").classList.add("open");
+      const { data: prof } = await sb.from("team_profiles").select("*").eq("user_id", session.user.id).single();
+      currentProfile = prof;
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("whoName").textContent = prof?.full_name || session.user.email;
+      document.getElementById("whoMeta").textContent = `${session.user.email} • ${prof?.role === "admin" ? "مدير" : "مهندس"}`;
+      document.getElementById("tabUsersBtn").classList.toggle("hidden", prof?.role !== "admin");
+      await loadClients();
+      if (prof?.role === "admin") await loadUsers();
+    }
+
+    async function loadClients() {
+      const { data } = await sb.from("hr_clients").select("*").order("client_code");
+      clients = data || [];
+      const box = document.getElementById("tab-clients");
+      box.innerHTML = clients.map(c => `
+        <article class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px">
+            <strong>${esc(c.name)}</strong>
+            <span style="color:#7dd3fc;font-size:12px">#${c.client_code} • ${esc(c.system_name)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin:6px 0">${esc(c.implementer)} • ${esc(c.status)}</div>
+          <div class="note">${esc(c.latest_note || "لا توجد ملاحظات بعد")}</div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <input id="n-${c.client_code}" placeholder="اكتب ملاحظة للهيستوري..." style="margin:0" />
+            <button class="btn" onclick="addNote(${c.client_code})">حفظ</button>
+          </div>
+          <div id="hist-${c.client_code}" style="margin-top:8px"></div>
+          <button class="btn-ghost" style="margin-top:8px;font-size:12px" onclick="loadHistory(${c.client_code})">عرض الهيستوري</button>
+        </article>
+      `).join("");
+    }
+
+    window.loadHistory = async (code) => {
+      const { data } = await sb.from("client_notes_history").select("*").eq("client_code", code).order("created_at", { ascending: false });
+      document.getElementById(`hist-${code}`).innerHTML = (data || []).map(h =>
+        `<div class="note"><small style="color:var(--muted)">${esc(h.author_name)} • ${new Date(h.created_at).toLocaleString("ar-EG")}</small><div>${esc(h.note_text)}</div></div>`
+      ).join("") || `<div style="font-size:12px;color:var(--muted)">لا يوجد سجل سابق</div>`;
     };
 
-    document.getElementById("dForm").onsubmit = e => {
+    window.addNote = async (code) => {
+      const inp = document.getElementById(`n-${code}`);
+      const text = inp.value.trim();
+      if (!text || !currentProfile) return;
+      const { error } = await sb.from("client_notes_history").insert({
+        client_code: code,
+        author_email: currentProfile.email,
+        author_name: currentProfile.full_name,
+        note_text: text,
+      });
+      if (error) return alert(error.message);
+      await sb.from("hr_clients").update({ latest_note: text, updated_at: new Date().toISOString() }).eq("client_code", code);
+      inp.value = "";
+      await loadClients();
+      await loadHistory(code);
+    };
+
+    async function loadUsers() {
+      const { data } = await sb.from("team_profiles").select("full_name,email,role").order("full_name");
+      document.getElementById("usersBody").innerHTML = (data || []).map(u =>
+        `<tr><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${u.role === "admin" ? "مدير" : "مهندس"}</td></tr>`
+      ).join("");
+    }
+
+    document.getElementById("userForm").onsubmit = async (e) => {
       e.preventDefault();
       const f = e.target;
-      const patch = {
-        name: f.name.value.trim(), system: f.system.value, status: f.status.value,
-        implementer: f.implementer.value.trim(), server: f.server.value,
-        contactName: f.contactName.value.trim(), contactPhone: f.contactPhone.value.trim(),
-        notes: f.notes.value.trim(), anydesk: f.anydesk.value.trim(), password: f.password.value
-      };
-      if (!editingCode) {
-        const code = clients.reduce((m,x)=>Math.max(m,x.code),10035) + 1;
-        clients.unshift({ code, industry:"مصنع", size:"متوسط", liked:false, ...patch });
-      } else {
-        Object.assign(clients.find(x => x.code === editingCode), patch);
-      }
-      save(); render(); document.getElementById("backdrop").classList.remove("open");
+      const { data: { session } } = await sb.auth.getSession();
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/create-team-user`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ full_name: f.full_name.value.trim(), email: f.email.value.trim(), password: f.password.value, role: f.role.value }),
+      });
+      const out = await res.json();
+      if (!res.ok) return alert(out.error || "تعذر إنشاء المستخدم");
+      f.reset();
+      await loadUsers();
+      alert("تم إنشاء المستخدم بنجاح");
     };
 
-    document.getElementById("btnCols").onclick = e => {
-      const feed = document.getElementById("view-feed");
-      const isSingle = feed.classList.toggle("single");
-      e.target.textContent = isSingle ? "عمود واحد" : "2 عمود";
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value,
+      });
+      document.getElementById("authMsg").textContent = error ? error.message : "";
+      if (!error) boot();
     };
-    document.getElementById("btnNew").onclick = () => openEdit(null);
-    document.getElementById("dClose").onclick = () => document.getElementById("backdrop").classList.remove("open");
-    document.getElementById("backdrop").onclick = e => { if (e.target.id === "backdrop") e.currentTarget.classList.remove("open"); };
-    document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
-      const v = b.dataset.view;
-      document.getElementById("view-feed").classList.toggle("hidden", v !== "feed");
-      document.getElementById("view-kanban").classList.toggle("hidden", v !== "kanban");
-      document.querySelectorAll("[data-view]").forEach(d => d.classList.toggle("active", d.dataset.view === v));
-      document.querySelectorAll(".dock button").forEach(d => d.classList.toggle("active", d.dataset.view === v));
+
+    document.getElementById("logoutBtn").onclick = async () => { await sb.auth.signOut(); boot(); };
+    document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+      const t = b.dataset.tab;
+      document.getElementById("tab-clients").classList.toggle("hidden", t !== "clients");
+      document.getElementById("tab-users").classList.toggle("hidden", t !== "users");
     });
-    ["q","fSys","fStatus"].forEach(id => document.getElementById(id).addEventListener("input", render));
-    render();
+
+    boot();
   </script>
 </body>
 </html>
