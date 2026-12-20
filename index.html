@@ -3,55 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseHR — لوحة القيادة وتوجيه الفريق</title>
+  <title>PulseHR — تجربة باليتة البوستر</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root, [data-theme="dark"] {
-      --bg: #181514;
-      --bg-glow: radial-gradient(circle at 12% 0%, rgba(158, 59, 51, 0.20), transparent 38%),
-                 radial-gradient(circle at 88% 8%, rgba(198, 139, 89, 0.14), transparent 42%);
-      --panel: rgba(34, 29, 27, 0.96);
-      --card: rgba(45, 39, 36, 0.92);
-      --card-hover: rgba(56, 48, 44, 0.98);
-      --line: rgba(244, 236, 224, 0.12);
-      --line-strong: rgba(198, 139, 89, 0.42);
-      --ink: #f4ece0;
-      --muted: #c2b2a3;
-      --accent: #c68b59;
-      --accent-2: #9e3b33;
-      --btn-bg: linear-gradient(135deg, #9e3b33 0%, #c68b59 100%);
-      --btn-ink: #fffdf9;
-      --ok: #34d399;
-      --bad: #f87171;
-      --warn: #fbbf24;
-      --info: #e5b887;
-      --shadow: 0 14px 34px rgba(10, 6, 5, 0.42);
-      --track: rgba(24, 21, 20, 0.72);
+      --bg: #7f251f;
+      --bg-glow: radial-gradient(circle at 18% 0%, rgba(243, 231, 211, 0.14), transparent 38%),
+                 radial-gradient(circle at 85% 12%, rgba(44, 24, 18, 0.42), transparent 52%);
+      --panel: rgba(54, 23, 20, 0.90);
+      --card: rgba(74, 34, 27, 0.92);
+      --card-hover: rgba(92, 43, 33, 0.96);
+      --line: rgba(243, 231, 211, 0.22);
+      --line-strong: rgba(243, 231, 211, 0.55);
+      --ink: #f6ede0;
+      --muted: #e2cbb0;
+      --accent: #e0a96d;
+      --accent-2: #f3e7d3;
+      --btn-bg: linear-gradient(135deg, #f3e7d3 0%, #dfb07a 100%);
+      --btn-ink: #381511;
+      --ok: #6ee7b7;
+      --bad: #fde047;
+      --warn: #fed7aa;
+      --info: #f6ede0;
+      --shadow: 0 16px 36px rgba(34, 10, 8, 0.45);
+      --track: rgba(34, 12, 10, 0.65);
     }
     [data-theme="light"] {
-      --bg: #f5efe6;
-      --bg-glow: radial-gradient(circle at 12% 0%, rgba(158, 59, 51, 0.10), transparent 38%),
-                 radial-gradient(circle at 88% 8%, rgba(198, 139, 89, 0.12), transparent 42%);
-      --panel: #fffdf9;
-      --card: #faf5ee;
-      --card-hover: #f0e7da;
-      --line: #e4d8c8;
-      --line-strong: rgba(158, 59, 51, 0.34);
-      --ink: #221d1b;
-      --muted: #6b5b50;
-      --accent: #9e3b33;
-      --accent-2: #b4743f;
-      --btn-bg: linear-gradient(135deg, #8f3129 0%, #b87742 100%);
-      --btn-ink: #fffdf9;
-      --ok: #059669;
-      --bad: #b91c1c;
-      --warn: #b45309;
-      --info: #9a5b2c;
-      --shadow: 0 10px 28px rgba(34, 29, 27, 0.08);
-      --track: #e6dacb;
+      --bg: #f3e7d3;
+      --bg-glow: radial-gradient(circle at 12% 0%, rgba(142, 45, 38, 0.14), transparent 38%),
+                 radial-gradient(circle at 88% 8%, rgba(166, 106, 62, 0.14), transparent 42%);
+      --panel: #fffaf2;
+      --card: #f7ede0;
+      --card-hover: #efe0cb;
+      --line: rgba(142, 45, 38, 0.22);
+      --line-strong: rgba(142, 45, 38, 0.45);
+      --ink: #3a1714;
+      --muted: #754b3c;
+      --accent: #8e2d26;
+      --accent-2: #a66a3e;
+      --btn-bg: linear-gradient(135deg, #8e2d26 0%, #a66a3e 100%);
+      --btn-ink: #fffaf2;
+      --ok: #047857;
+      --bad: #991b1b;
+      --warn: #9a3412;
+      --info: #7c2d12;
+      --shadow: 0 12px 28px rgba(58, 23, 20, 0.10);
+      --track: #e4d2bc;
     }
     * { box-sizing: border-box; }
     body {
@@ -69,7 +69,7 @@
       margin: 9vh auto;
       background: var(--panel);
       border: 1px solid var(--line);
-      border-top: 4px solid var(--accent-2);
+      border-top: 4px solid var(--accent);
       border-radius: 24px;
       padding: 28px;
       box-shadow: var(--shadow);
@@ -86,7 +86,7 @@
       padding: 16px 20px;
       background: var(--panel);
       border: 1px solid var(--line);
-      border-right: 4px solid var(--accent-2);
+      border-right: 4px solid var(--accent);
       border-radius: 20px;
       box-shadow: var(--shadow);
     }
@@ -95,9 +95,9 @@
       align-items: center;
       gap: 8px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--accent);
-      background: rgba(158, 59, 51, 0.14);
+      background: rgba(243, 231, 211, 0.12);
       border: 1px solid var(--line-strong);
       padding: 3px 10px;
       border-radius: 999px;
@@ -125,7 +125,6 @@
       inset: 0 0 auto 0;
       height: 3px;
       background: var(--kpi-accent, var(--accent));
-      opacity: 0.92;
     }
     .kpi .num { font-size: 28px; font-weight: 700; margin-top: 6px; line-height: 1.1; }
     .exec-grid {
@@ -147,7 +146,6 @@
       border-radius: 20px;
       padding: 18px;
       box-shadow: var(--shadow);
-      transition: border-color 0.2s ease;
     }
     .card:hover { border-color: var(--line-strong); }
     input, select, textarea {
@@ -161,9 +159,9 @@
       margin-bottom: 10px;
       font-size: 13.5px;
       outline: none;
-      transition: border-color 0.18s ease;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input::placeholder { color: var(--muted); opacity: 0.85; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-2); }
     .filters {
       display: grid;
       grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
@@ -183,7 +181,6 @@
       font-size: 13.5px;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(158, 59, 51, 0.28);
     }
     .btn-ghost {
       font-family: inherit;
@@ -196,14 +193,13 @@
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.18s ease;
     }
     .btn-ghost:hover { background: var(--card-hover); border-color: var(--line-strong); }
     .btn-ghost.active {
-      border-color: var(--accent);
-      background: rgba(198, 139, 89, 0.16);
-      color: var(--accent);
-      font-weight: 600;
+      border-color: var(--accent-2);
+      background: rgba(243, 231, 211, 0.18);
+      color: var(--accent-2);
+      font-weight: 700;
     }
     .note {
       background: var(--card);
@@ -230,13 +226,13 @@
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
     }
-    .b-ok { background: rgba(16, 185, 129, 0.15); color: var(--ok); }
-    .b-bad { background: rgba(239, 68, 68, 0.16); color: var(--bad); }
-    .b-warn { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
-    .b-info { background: rgba(198, 139, 89, 0.18); color: var(--info); }
+    .b-ok { background: rgba(110, 231, 183, 0.18); color: var(--ok); }
+    .b-bad { background: rgba(253, 224, 71, 0.18); color: var(--bad); }
+    .b-warn { background: rgba(254, 215, 170, 0.20); color: var(--warn); }
+    .b-info { background: rgba(246, 237, 224, 0.18); color: var(--info); }
     .bar-row { margin-top: 12px; }
     .bar-track {
       height: 8px;
@@ -246,15 +242,8 @@
       margin-top: 6px;
     }
     .bar-fill { height: 100%; background: var(--btn-bg); border-radius: 999px; }
-    .inline-controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .inline-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .inline-controls select { margin: 0; padding: 7px 10px; font-size: 12px; }
-
-    /* Trello / Kanban Board */
     .kanban-board {
       display: grid;
       grid-auto-flow: column;
@@ -271,12 +260,8 @@
       padding: 14px;
       box-shadow: var(--shadow);
       min-height: 460px;
-      transition: border-color 0.18s ease, background 0.18s ease;
     }
-    .kanban-col.drag-over {
-      border-color: var(--accent);
-      background: rgba(198, 139, 89, 0.10);
-    }
+    .kanban-col.drag-over { border-color: var(--accent-2); background: rgba(243, 231, 211, 0.10); }
     .kanban-col-head {
       display: flex;
       justify-content: space-between;
@@ -297,10 +282,7 @@
       padding: 12px;
       margin-bottom: 10px;
       cursor: grab;
-      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .kanban-item:active { cursor: grabbing; }
-    .kanban-item:hover { border-color: var(--line-strong); transform: translateY(-1px); }
     .kanban-item-note {
       font-size: 12px;
       color: var(--muted);
@@ -311,14 +293,8 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .kanban-move {
-      margin-top: 9px;
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
+    .kanban-move { margin-top: 9px; display: flex; gap: 6px; }
     .kanban-move select { margin: 0; padding: 5px 8px; font-size: 11.5px; }
-
     .hidden { display: none !important; }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: right; }
@@ -331,8 +307,8 @@
 <body>
   <section id="authView" class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <div class="brand-tag" style="margin:0">PulseHR • Terracotta &amp; Cream</div>
-      <button class="btn-ghost" type="button" id="themeBtnAuth" style="padding:5px 10px;font-size:12px">☀️ فاتح</button>
+      <div class="brand-tag" style="margin:0">PulseHR • Poster Trial</div>
+      <button class="btn-ghost" type="button" id="themeBtnAuth" style="padding:5px 10px;font-size:12px">☀️ كريمي</button>
     </div>
     <h2 style="margin:0 0 6px;font-weight:700">تسجيل الدخول</h2>
     <p style="color:var(--muted);font-size:13px;margin:0 0 18px">كل مهندس يرى عملاءه فقط حسب صلاحياته.</p>
@@ -352,7 +328,7 @@
         <div id="whoMeta" style="font-size:12.5px;color:var(--muted);margin-top:2px"></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button class="btn-ghost" type="button" id="themeBtn">☀️ فاتح</button>
+        <button class="btn-ghost" type="button" id="themeBtn">☀️ كريمي</button>
         <button class="btn hidden" id="addClientToggleBtn">+ عميل جديد</button>
         <button class="btn-ghost active" data-tab="dashboard">الداش بورد</button>
         <button class="btn-ghost" data-tab="kanban">كانبان (Trello)</button>
@@ -485,7 +461,7 @@
     function applyTheme(t) {
       document.documentElement.setAttribute("data-theme", t);
       localStorage.setItem("pulsehr_theme", t);
-      const label = t === "dark" ? "☀️ فاتح" : "🌙 داكن";
+      const label = t === "dark" ? "☀️ كريمي" : "🍷 طوبي";
       const b1 = document.getElementById("themeBtn");
       const b2 = document.getElementById("themeBtnAuth");
       if (b1) b1.textContent = label;
@@ -548,11 +524,11 @@
       const highRisk = clients.filter(c => classifyClient(c).level === "high").length;
 
       document.getElementById("kpiRow").innerHTML = `
-        <div class="kpi" style="--kpi-accent:var(--accent)"><div style="color:var(--muted);font-size:12.5px">إجمالي العملاء</div><div class="num">${total}</div></div>
+        <div class="kpi" style="--kpi-accent:var(--accent-2)"><div style="color:var(--muted);font-size:12.5px">إجمالي العملاء</div><div class="num">${total}</div></div>
         <div class="kpi" style="--kpi-accent:var(--ok)"><div style="color:var(--muted);font-size:12.5px">شغال فعلي</div><div class="num" style="color:var(--ok)">${active}</div></div>
         <div class="kpi" style="--kpi-accent:var(--warn)"><div style="color:var(--muted);font-size:12.5px">متوقف / مؤجل</div><div class="num" style="color:var(--warn)">${stopped}</div></div>
         <div class="kpi" style="--kpi-accent:var(--bad)"><div style="color:var(--muted);font-size:12.5px">تدخل عاجل</div><div class="num" style="color:var(--bad)">${highRisk}</div></div>
-        <div class="kpi" style="--kpi-accent:var(--info)"><div style="color:var(--muted);font-size:12.5px">بدون ملاحظات</div><div class="num" style="color:var(--info)">${noNote}</div></div>
+        <div class="kpi" style="--kpi-accent:var(--accent)"><div style="color:var(--muted);font-size:12.5px">بدون ملاحظات</div><div class="num" style="color:var(--info)">${noNote}</div></div>
       `;
 
       const actionable = clients
