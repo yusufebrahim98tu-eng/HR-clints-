@@ -43,6 +43,9 @@
     .hidden { display:none !important; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th,td { padding:10px; border-bottom:1px solid var(--line); text-align:right; }
+    .form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    @media (max-width:860px) { .form-grid { grid-template-columns:1fr; } }
+    .form-grid input, .form-grid select, .form-grid textarea { margin:0; }
   </style>
 </head>
 <body>
@@ -64,11 +67,59 @@
         <div id="whoMeta" style="font-size:12px;color:var(--muted)"></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn hidden" id="addClientToggleBtn">+ عميل جديد</button>
         <button class="btn-ghost active" data-tab="dashboard">الداش بورد</button>
         <button class="btn-ghost" data-tab="clients">العملاء</button>
         <button class="btn-ghost hidden" id="tabUsersBtn" data-tab="users">المستخدمون</button>
         <button class="btn-ghost" id="logoutBtn">خروج</button>
       </div>
+    </div>
+
+    <!-- نموذج إضافة عميل جديد (يظهر للأدمن فقط عند الضغط على الزر) -->
+    <div id="addClientBox" class="card hidden" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="margin:0">إضافة عميل جديد</h3>
+        <button class="btn-ghost" type="button" id="closeAddClientBtn">إغلاق</button>
+      </div>
+      <form id="newClientForm" class="form-grid">
+        <input name="client_code" id="ncCode" type="number" placeholder="كود العميل" required />
+        <input name="name" placeholder="اسم العميل / الشركة" required />
+        <select name="system_name" required>
+          <option value="ONYX">ONYX</option>
+          <option value="M+">M+</option>
+          <option value="IX">IX</option>
+        </select>
+        <select name="implementer" id="ncImpl" required></select>
+        <input name="implementer_email" id="ncImplEmail" type="email" placeholder="إيميل المهندس المسؤول" required />
+        <select name="status" required>
+          <option value="تحت التنفيذ">تحت التنفيذ</option>
+          <option value="فترة التدريب">فترة التدريب</option>
+          <option value="تجريبى">تجريبى</option>
+          <option value="شغال فعلى">شغال فعلى</option>
+          <option value="متوقف">متوقف</option>
+          <option value="مؤجل">مؤجل</option>
+        </select>
+        <select name="industry">
+          <option value="مصنع">مصنع</option>
+          <option value="تجارى">تجارى</option>
+          <option value="مقاولات وعقارات">مقاولات وعقارات</option>
+          <option value="مستشفى">مستشفى</option>
+          <option value="اخرى">اخرى</option>
+        </select>
+        <select name="size_category">
+          <option value="متوسط">متوسط</option>
+          <option value="كبير">كبير</option>
+          <option value="صغير">صغير</option>
+        </select>
+        <select name="server_type">
+          <option value="Local server">Local server</option>
+          <option value="Cloud">Cloud</option>
+        </select>
+        <input name="contact_name" placeholder="اسم مسؤول التواصل" />
+        <input name="contact_phone" placeholder="رقم الهاتف" />
+        <input name="latest_note" placeholder="ملاحظة أولية (اختياري)" />
+        <button class="btn" type="submit" style="grid-column:1/-1">حفظ العميل الجديد</button>
+      </form>
     </div>
 
     <div id="tab-dashboard">
@@ -129,6 +180,15 @@
     const SUPABASE_URL = "https://xusmlvsiadwtwsfywwhm.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_n4IqmxAOyCbcqXj4lVAubQ_OnsiYuGG";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const ENGINEERS_MAP = {
+      "احمد عبدالمهيمين": "ahmed.abdelmohymen@ultimate-eg.net",
+      "يوسف ابراهيم": "yusof.ibrahim@ultimate-eg.net",
+      "محمود عبد اللطيف": "mahmoud.abdellatif@ultimate-eg.net",
+      "محمد الصاوى": "mohamed.elsawy@ultimate-eg.net",
+      "احمد جمعة": "ahmed.gomaa@ultimate-eg.net",
+      "مصطفى على": "mostafa.ali@ultimate-eg.net"
+    };
 
     let currentProfile = null;
     let clients = [];
@@ -210,9 +270,12 @@
 
     function populateFilters() {
       const statuses = [...new Set(clients.map(c => c.status).filter(Boolean))];
-      const impls = [...new Set(clients.map(c => c.implementer).filter(Boolean))];
+      const impls = [...new Set([...Object.keys(ENGINEERS_MAP), ...clients.map(c => c.implementer).filter(Boolean)])];
       document.getElementById("fStatus").innerHTML = `<option value="">كل الحالات</option>` + statuses.map(s => `<option>${esc(s)}</option>`).join("");
       document.getElementById("fImpl").innerHTML = `<option value="">كل المهندسين</option>` + impls.map(s => `<option>${esc(s)}</option>`).join("");
+      const ncImpl = document.getElementById("ncImpl");
+      ncImpl.innerHTML = impls.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      document.getElementById("ncImplEmail").value = ENGINEERS_MAP[ncImpl.value] || "";
     }
 
     function renderClients() {
@@ -268,22 +331,72 @@
       }
       const { data: prof } = await sb.from("team_profiles").select("*").eq("user_id", session.user.id).single();
       currentProfile = prof;
+      const isAdmin = prof?.role === "admin";
       document.getElementById("authView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
       document.getElementById("whoName").textContent = prof?.full_name || session.user.email;
-      document.getElementById("whoMeta").textContent = `${session.user.email} • ${prof?.role === "admin" ? "مدير" : "مهندس"}`;
-      document.getElementById("tabUsersBtn").classList.toggle("hidden", prof?.role !== "admin");
+      document.getElementById("whoMeta").textContent = `${session.user.email} • ${isAdmin ? "مدير" : "مهندس"}`;
+      document.getElementById("tabUsersBtn").classList.toggle("hidden", !isAdmin);
+      document.getElementById("addClientToggleBtn").classList.toggle("hidden", !isAdmin);
       await loadClients();
-      if (prof?.role === "admin") await loadUsers();
+      if (isAdmin) await loadUsers();
     }
 
     async function loadClients() {
       const { data } = await sb.from("hr_clients").select("*").order("client_code");
       clients = data || [];
+      const maxCode = clients.reduce((m, c) => Math.max(m, Number(c.client_code) || 10000), 10000);
+      document.getElementById("ncCode").value = maxCode + 1;
       populateFilters();
       renderDashboard();
       renderClients();
     }
+
+    document.getElementById("addClientToggleBtn").onclick = () => {
+      document.getElementById("addClientBox").classList.toggle("hidden");
+    };
+    document.getElementById("closeAddClientBtn").onclick = () => {
+      document.getElementById("addClientBox").classList.add("hidden");
+    };
+    document.getElementById("ncImpl").onchange = (e) => {
+      document.getElementById("ncImplEmail").value = ENGINEERS_MAP[e.target.value] || "";
+    };
+
+    document.getElementById("newClientForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const code = Number(f.client_code.value);
+      const note = f.latest_note.value.trim();
+      const payload = {
+        client_code: code,
+        name: f.name.value.trim(),
+        system_name: f.system_name.value,
+        implementer: f.implementer.value,
+        implementer_email: f.implementer_email.value.trim(),
+        status: f.status.value,
+        industry: f.industry.value,
+        size_category: f.size_category.value,
+        server_type: f.server_type.value,
+        contact_name: f.contact_name.value.trim(),
+        contact_phone: f.contact_phone.value.trim(),
+        latest_note: note,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from("hr_clients").insert(payload);
+      if (error) return alert("خطأ أثناء الإضافة: " + error.message);
+      if (note && currentProfile) {
+        await sb.from("client_notes_history").insert({
+          client_code: code,
+          author_email: currentProfile.email,
+          author_name: currentProfile.full_name,
+          note_text: note,
+        });
+      }
+      f.reset();
+      document.getElementById("addClientBox").classList.add("hidden");
+      await loadClients();
+      alert("تمت إضافة العميل بنجاح");
+    };
 
     window.loadHistory = async (code) => {
       const { data } = await sb.from("client_notes_history").select("*").eq("client_code", code).order("created_at", { ascending: false });
